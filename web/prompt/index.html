@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r -->
+<!-- DUI page of the proximity prompt and list. Contract: docs/DUI-CONTRACT.md. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ox_target prompt</title>
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="prompt.css" />
+  </head>
+  <body>
+    <div id="stage" class="stage">
+      <div id="comp" class="comp" hidden>
+        <div id="origin" class="origin">
+          <div id="ghost" class="ghost" aria-hidden="true"></div>
+          <div id="scroller" class="scroller">
+            <div id="rows" class="rows"></div>
+          </div>
+          <div id="more-up" class="more more-up" aria-hidden="true"><span class="rail-fade"></span><span class="chevron"></span></div>
+          <div id="more-down" class="more more-down" aria-hidden="true"><span class="rail-fade"></span><span class="chevron"></span></div>
+          <div id="cap" class="cap">
+            <!-- hold ring: dark rim + track + gauge, one path (circle or stadium) set by prompt.js layoutHold() -->
+            <svg class="hold" viewBox="0 0 34 34" aria-hidden="true">
+              <path id="hold-rim" class="hold-rim" pathLength="100" d="M17 1H17A16 16 0 0 1 17 33H17A16 16 0 0 1 17 1Z" />
+              <path id="hold-track" class="hold-track" pathLength="100" d="M17 1H17A16 16 0 0 1 17 33H17A16 16 0 0 1 17 1Z" />
+              <path id="hold-gauge" class="hold-gauge" pathLength="100" d="M17 1H17A16 16 0 0 1 17 33H17A16 16 0 0 1 17 1Z" />
+            </svg>
+            <span id="key" class="key"><span id="key-glyph" class="key-glyph"></span><span id="key-text" class="key-text"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="prompt.js"></script>
+  </body>
+</html>

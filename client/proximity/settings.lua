@@ -1,0 +1,179 @@
+-- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+
+-- Fixed tuning values (named constants, not convars: SPEC §10) and convar parsing.
+-- Pure Lua: no native is called here, so the offline tests can load it as is.
+
+local settings = {}
+
+settings.CONE_DEG = 35 -- max angle between the camera forward and an anchor for a prompt
+settings.GLOBAL_CONE_DEG = 15 -- same, for "body" anchors that only carry global options (any car, ped, player)
+settings.SWITCH_MARGIN = 0.20 -- a challenger must score 20 % better than the focused anchor...
+settings.SWITCH_MS = 150 -- ...for this long before it takes the focus
+settings.ANGLE_WEIGHT = 0.7
+settings.DISTANCE_WEIGHT = 0.3
+settings.LARGE_ZONE = 4.0 -- zones whose largest dimension is above this get a fixed prompt and no dot
+settings.HEIGHT_GATE = 2.5 -- anchors more than this above/below the player are ignored (other floor)
+settings.CANINTERACT_BUDGET = 12 -- canInteract calls per scan pass
+settings.RECHECK_MS = 500 -- every anchor is re-evaluated at least this often
+settings.OBJECT_SLICE = 128 -- object pool handled in slices of this size, one frame apart (2 natives per object)
+settings.SCAN_IDLE_MS = 500 -- scan period when nothing is around
+settings.SCAN_ACTIVE_MS = 250 -- scan period when something is around
+settings.ENTITY_MARGIN = 5.0 -- entities whose origin is within (range + margin) are considered (large vehicles)
+settings.OBJECT_SPEED = 15.0 -- m/s: a far object is only re-read once the player could have reached it (sprint, push)
+settings.MAX_DRAW_ANCHORS = 8 -- anchors whose position the draw thread updates per frame (nearest first, SPEC §8.1)
+settings.EXEC_RANGE_SLACK = 0.25 -- m: tolerance on promptRange when the press is re-checked
+settings.EXEC_LOS_MAX_AGE = 400 -- ms: line-of-sight results older than this refuse the press (probes refresh at 200)
+settings.GLOBAL_PREFILTER_MARGIN = 1.0 -- global-only entities: anchors within promptDistance + model radius + this
+settings.OCCLUSION_TTL = 200 -- a line-of-sight result is trusted this long (focus candidates)
+settings.DOT_PROBE_MS = 300 -- dots are re-probed at least this often
+settings.OCCLUSION_TOLERANCE = 0.35 -- a hit this close to the anchor still counts as visible
+settings.OCCLUSION_TOP = 4 -- best focus candidates that get a camera probe each refresh
+settings.PROBES_PER_FRAME = 2 -- new async probes started per frame at most
+settings.COOLDOWN_MS = 500 -- an anchor cannot be triggered again right after an action
+settings.DRAW_LINGER_MS = 1000 -- draw thread stops after this long with nothing on screen
+settings.HOLD_DEFAULT = 800
+settings.HOLD_MIN = 250
+settings.HOLD_MAX = 3000
+settings.LABEL_MAX = 64 -- utf8 characters sent to the DUI page
+settings.DOT_MERGE_PX = 14 -- two dots closer than this on screen are drawn once
+settings.REPAINT_FRAMES = 2 -- frames to wait after a content message before showing the DUI sprite
+settings.COMPOSITION_MAX_W = 450 -- logical px right of the anchor: widest prompt / list (contract §4)
+settings.DUI_READY_FALLBACK_MS = 1500
+settings.DUI_TIMEOUT_MS = 5000
+settings.FADE_IN_MS = 150
+settings.FADE_OUT_MS = 100
+settings.PROMPT_IN_MS = 140
+settings.PRESS_MS = 90
+settings.GLYPH_POLL_MS = 500
+
+local MODES = { proximity = true, classic = true, both = true }
+
+---@class ProximitySettings
+---@field mode 'proximity' | 'classic' | 'both'
+---@field interactKey string
+---@field interactPad string
+---@field promptDistance number
+---@field dotDistance number
+---@field maxDots integer
+---@field scale number
+---@field holdAsPress boolean
+---@field alwaysLabel boolean
+---@field backdrop boolean
+---@field uppercase boolean
+---@field reducedMotion boolean
+---@field accent string?
+---@field drawSprite integer
+---@field debug boolean
+
+---Parses every convar of SPEC §10. Out of range values are clamped with one warning each.
+---@param getConvar fun(name: string, default: string): string
+---@param warnFn? fun(msg: string)
+---@return ProximitySettings
+function settings.read(getConvar, warnFn)
+    local warned = {}
+
+    local function warnOnce(name, msg)
+        if warnFn and not warned[name] then
+            warned[name] = true
+            warnFn(('ox_target: convar %s %s'):format(name, msg))
+        end
+    end
+
+    local function number(name, default, min, max, integer)
+        local raw = getConvar(name, tostring(default))
+        local value = tonumber(raw)
+
+        if not value then
+            warnOnce(name, ("'%s' is not a number, using %s"):format(tostring(raw), default))
+            return default
+        end
+
+        if integer then value = math.floor(value + 0.5) end
+
+        if value < min or value > max then
+            local clamped = value < min and min or max
+            warnOnce(name, ('%s is out of range [%s, %s], using %s'):format(value, min, max, clamped))
+            value = clamped
+        end
+
+        return value
+    end
+
+    local function flag(name, default)
+        local raw = getConvar(name, default and '1' or '0')
+        raw = tostring(raw):lower()
+
+        if raw == '1' or raw == 'true' or raw == 'yes' or raw == 'on' then return true end
+        if raw == '0' or raw == 'false' or raw == 'no' or raw == 'off' then return false end
+
+        warnOnce(name, ("'%s' is not 0/1, using %s"):format(raw, default and 1 or 0))
+        return default
+    end
+
+    local mode = tostring(getConvar('ox_target:mode', 'both')):lower()
+
+    if not MODES[mode] then
+        warnOnce('ox_target:mode', ("'%s' is not proximity/classic/both, using both"):format(mode))
+        mode = 'both'
+    end
+
+    local rawAccent = tostring(getConvar('ox_target:accent', ''))
+    local accent = nil ---@type string?
+
+    if rawAccent:match('^#%x%x%x%x%x%x$') then
+        accent = rawAccent
+    elseif rawAccent ~= '' then
+        warnOnce('ox_target:accent', ("'%s' is not #RRGGBB, using the default accent"):format(rawAccent))
+    end
+
+    local key = getConvar('ox_target:interactKey', 'E')
+    if key == '' then key = 'E' end
+
+    local pad = getConvar('ox_target:interactPad', 'LRIGHT_INDEX')
+    if pad == '' then pad = 'LRIGHT_INDEX' end
+
+    return {
+        mode = mode,
+        interactKey = key,
+        interactPad = pad,
+        promptDistance = number('ox_target:promptDistance', 2.0, 1.0, 5.0),
+        dotDistance = number('ox_target:dotDistance', 6.0, 0.0, 15.0),
+        maxDots = number('ox_target:maxDots', 8, 0, 16, true),
+        scale = number('ox_target:scale', 1.0, 0.75, 1.5),
+        holdAsPress = flag('ox_target:holdAsPress', false),
+        alwaysLabel = flag('ox_target:alwaysLabel', false),
+        backdrop = flag('ox_target:backdrop', false),
+        uppercase = flag('ox_target:uppercase', true),
+        reducedMotion = flag('ox_target:reducedMotion', false),
+        accent = accent,
+        -- upstream convar: also caps the dots (0 = no dot, same intent as upstream)
+        drawSprite = math.max(0, math.floor(tonumber(getConvar('ox_target:drawSprite', '24')) or 24)),
+        debug = flag('ox_target:debug', false),
+    }
+end
+
+---Hold duration of an option in ms, or nil for a simple press (SPEC §3.3).
+---@param option table
+---@param holdAsPress boolean
+---@return integer?
+function settings.holdDuration(option, holdAsPress)
+    local hold = option.hold
+
+    if holdAsPress or not hold then return nil end
+
+    if hold == true then return settings.HOLD_DEFAULT end
+    if type(hold) ~= 'number' or hold ~= hold then return nil end
+    if hold <= 0 then return nil end
+
+    return math.floor(math.min(settings.HOLD_MAX, math.max(settings.HOLD_MIN, hold)))
+end
+
+---Number of dots allowed per frame.
+---@param s ProximitySettings
+---@return integer
+function settings.dotBudget(s)
+    if s.dotDistance <= 0 then return 0 end
+    return math.min(s.maxDots, s.drawSprite)
+end
+
+return settings

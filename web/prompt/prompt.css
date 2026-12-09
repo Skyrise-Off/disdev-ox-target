@@ -1,0 +1,590 @@
+/*
+ * DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+ * Proximity prompt / list DUI page. Contract: docs/DUI-CONTRACT.md.
+ * Chromium 103 (FiveM CEF): no :has(), no @container, no color-mix(), no nesting, no individual translate/scale.
+ * All sizes are in rem: 1rem = 16 logical px at u = 1; html font-size = 16px * density (set by prompt.js).
+ */
+
+/* ---------------------------------------------------------------- fonts (Rajdhani, SIL OFL 1.1, fonts/OFL.txt) */
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url(fonts/rajdhani-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url(fonts/rajdhani-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url(fonts/rajdhani-latin-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url(fonts/rajdhani-latin-ext-700-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------------------------------------------------------------- tokens (UI.md §4.3) */
+:root {
+  --pt-text: #ffffff;
+  --pt-text-dim: rgba(255, 255, 255, 0.88);
+  --pt-track: rgba(255, 255, 255, 0.6);
+  --pt-rail: rgba(255, 255, 255, 0.55);
+  --pt-cap-fill: rgba(12, 12, 18, 0.62);
+  --pt-badge-fill: rgba(12, 12, 18, 0.72);
+  --pt-badge-edge: rgba(255, 255, 255, 0.16);
+  --pt-accent: #a78bfa;
+  --pt-accent-fill: rgba(167, 139, 250, 0.55);
+  --pt-scrim: 0; /* UI.md §4.2: set to 0 at the finishing review (the halo alone reads better on light ground) */
+  --pt-off: #9a9aa2; /* disabled: opaque grey, the halo keeps its full strength (UI.md §2.8) */
+  --pt-off-dim: #8e8e96;
+  --pt-ease: cubic-bezier(0.2, 0, 0, 1);
+  --pt-pitch: 2rem; /* list row pitch, 32 px */
+  --cap-half: 0.8125rem; /* half of the key cap (or hold ring) width, set by prompt.js */
+  --gap-cap: 0.375rem; /* 6 px between the key cap and the first element */
+}
+
+html {
+  font-size: 16px; /* overwritten with 16px * density */
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+body {
+  width: 1024px;
+  height: 512px;
+  font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+  color: var(--pt-text);
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+  user-select: none;
+}
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1024px;
+  height: 512px;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- composition */
+.comp {
+  position: absolute;
+  inset: 0;
+  color: var(--pt-text); /* resolved here so that the disabled colours reach every text */
+  /* UI.md §4.1: the only halo, on the root of the composition */
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+.comp[hidden] {
+  display: none;
+}
+.origin {
+  position: absolute;
+  left: 64px; /* anchor, physical DUI pixels (DUI-CONTRACT §1) */
+  top: 64px;
+  width: 0;
+  height: 0;
+  transition: opacity 120ms ease-out;
+}
+.comp.is-flip-x .origin {
+  left: 960px;
+}
+.comp.is-flip-y .origin {
+  top: 448px;
+}
+/* disabled (UI.md §2.8): opaque grey colours instead of opacity, so the halo stays at full strength */
+.comp.is-disabled {
+  --pt-text: var(--pt-off);
+  --pt-text-dim: var(--pt-off-dim);
+  --pt-accent: var(--pt-off);
+  --pt-rail: rgba(154, 154, 162, 0.7);
+  --pt-track: rgba(154, 154, 162, 0.6);
+}
+.comp.is-disabled .badge i {
+  color: var(--pt-off) !important;
+}
+.label,
+.badge i,
+.key-text {
+  transition: color 120ms ease-out;
+}
+
+.scroller,
+.rows,
+.ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.scroller {
+  transition: transform 120ms var(--pt-ease);
+}
+.ghost {
+  pointer-events: none;
+}
+.ghost.is-out {
+  animation: pt-fade-out 120ms ease-out forwards;
+}
+.rows.is-in {
+  animation: pt-fade-in 120ms ease-out;
+}
+
+/* ---------------------------------------------------------------- rows */
+.row {
+  position: absolute;
+  left: 0;
+  height: var(--pt-pitch);
+  margin-top: calc(var(--pt-pitch) / -2);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  transition: opacity 120ms ease-out;
+}
+.row.is-out {
+  opacity: 0;
+}
+.content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: calc(var(--cap-half) + var(--gap-cap));
+}
+.comp.is-flip-x .row {
+  left: auto;
+  right: 0;
+}
+.comp.is-flip-x .content {
+  flex-direction: row-reverse;
+  margin-left: 0;
+  margin-right: calc(var(--cap-half) + var(--gap-cap));
+}
+
+/* node on the rail (non-selected list rows) */
+.node {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  transform: translate(-50%, -50%);
+  background-color: var(--pt-text);
+  -webkit-mask: url(glyphs/node.svg) center / contain no-repeat;
+}
+.node.is-hold {
+  width: 0.875rem;
+  height: 0.875rem;
+  -webkit-mask-image: url(glyphs/node-hold.svg);
+}
+.comp.is-flip-x .node {
+  left: auto;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+.row.is-sel .node,
+.comp.is-prompt .node {
+  visibility: hidden;
+}
+
+/* rail segment from the previous row to this one (UI.md §2.6) */
+.seg {
+  position: absolute;
+  left: -0.0625rem;
+  bottom: calc(50% + 0.4375rem); /* top / bottom / height set by prompt.js placeSegments() */
+  width: 0.125rem;
+  height: calc(var(--pt-pitch) - 0.875rem);
+  background: var(--pt-rail);
+  transform-origin: 50% 0;
+}
+.comp.is-flip-x .seg {
+  left: auto;
+  right: -0.0625rem;
+}
+.row.is-first .seg,
+.comp.is-prompt .seg {
+  display: none;
+}
+
+/* label (UI.md §2.3, §7.2) */
+.label {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: baseline;
+  max-width: 19rem;
+  min-width: 0;
+  margin-left: 0.125rem; /* 8 px after a badge (gap 6 + 2) */
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  transition: opacity 120ms ease-out;
+}
+.comp.is-flip-x .label {
+  margin-left: 0;
+  margin-right: 0.125rem;
+}
+.content.is-bare .label {
+  margin-left: 0;
+  margin-right: 0;
+}
+.comp.is-upper .label {
+  text-transform: uppercase;
+}
+.label::before {
+  /* UI.md §4.2: diffuse scrim, no edge */
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -1rem;
+  right: -1rem;
+  top: -0.75rem;
+  bottom: -0.75rem;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, var(--pt-scrim)) 0%, rgba(0, 0, 0, 0) 100%);
+}
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.count {
+  flex: none;
+  margin-left: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+.row:not(.is-sel) .label {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--pt-text-dim);
+}
+.row.is-label-hidden .label {
+  opacity: 0;
+}
+
+/* backdrop plate (ox_target:backdrop 1, UI/SPEC §7) */
+.comp.is-backdrop .content {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: rgba(12, 12, 18, 0.55);
+}
+.comp.is-backdrop .label::before {
+  display: none;
+}
+
+/* badges (UI.md §2.3, §2.5) */
+.badge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--pt-badge-fill);
+  border: 0.0625rem solid var(--pt-badge-edge);
+}
+.row:not(.is-sel) .badge {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0 0.0625rem; /* keeps the 22 px slot: one column of badges and labels */
+}
+.badge .fa-fw,
+.badge i {
+  width: auto;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--pt-text);
+}
+.badge-glyph {
+  display: block;
+  background-color: var(--pt-text);
+  -webkit-mask: center / contain no-repeat;
+}
+.badge-more .badge-glyph {
+  width: 0.875rem;
+  height: 0.875rem;
+  -webkit-mask-image: url(glyphs/more.svg);
+}
+.badge-back .badge-glyph {
+  width: 0.75rem;
+  height: 0.75rem;
+  -webkit-mask-image: url(glyphs/back.svg);
+}
+.inspect {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--pt-text);
+  -webkit-mask: url(glyphs/inspect.svg) center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- more rows above / below (UI.md §2.6) */
+.more {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+  display: none;
+}
+.more.is-on {
+  display: block;
+}
+.comp.is-flip-x .more {
+  left: auto;
+  right: 0;
+}
+.rail-fade {
+  position: absolute;
+  left: -0.0625rem;
+  width: 0.125rem;
+  height: 0.75rem;
+}
+.comp.is-flip-x .rail-fade {
+  left: auto;
+  right: -0.0625rem;
+}
+.more-up .rail-fade {
+  bottom: 0.4375rem;
+  background: linear-gradient(to top, var(--pt-rail), rgba(255, 255, 255, 0));
+}
+.more-down .rail-fade {
+  top: 0.4375rem;
+  background: linear-gradient(to bottom, var(--pt-rail), rgba(255, 255, 255, 0));
+}
+.chevron {
+  position: absolute;
+  left: -0.25rem;
+  width: 0.5rem;
+  height: 0.3125rem;
+  background-color: var(--pt-text);
+  -webkit-mask: center / contain no-repeat;
+}
+.comp.is-flip-x .chevron {
+  left: auto;
+  right: -0.25rem;
+}
+.more-up .chevron {
+  bottom: 1.4375rem;
+  -webkit-mask-image: url(glyphs/chevron-up.svg);
+}
+.more-down .chevron {
+  top: 1.4375rem;
+  -webkit-mask-image: url(glyphs/chevron-down.svg);
+}
+
+/* ---------------------------------------------------------------- key cap (UI.md §2.3, §2.7, §2.9) */
+.cap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translateY(var(--cap-y, 0rem));
+  transition: transform 120ms var(--pt-ease);
+}
+.key {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  min-width: 1.625rem;
+  height: 1.625rem;
+  padding: 0;
+  border-radius: 0.8125rem;
+  border: 0.125rem solid var(--pt-text);
+  background-color: var(--pt-cap-fill);
+  transform: translate(-50%, -50%);
+  transition: transform 90ms ease-out, background-color 90ms ease-out, border-color 120ms ease-out;
+}
+.key.is-pill {
+  padding: 0 0.4375rem; /* 8 px from the outer edge, ring included */
+}
+.cap.is-accent .key {
+  border-color: var(--pt-accent);
+}
+.cap.is-pressed .key {
+  transform: translate(-50%, -50%) scale(0.92);
+  background-color: var(--pt-accent-fill);
+}
+.key-text {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1;
+  padding-top: 0.0625rem; /* optical centring, UI.md §2.3 (+0.5 px) */
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.key.is-pill .key-text {
+  font-size: 0.9375rem; /* 15 px: 12 px at 720p (u = 0.8) */
+  letter-spacing: 0.01em;
+}
+.key-text:empty,
+.key-glyph:not(.is-on) {
+  display: none;
+}
+.key-glyph {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  background-color: var(--pt-text);
+  transition: background-color 120ms ease-out;
+  -webkit-mask: center / contain no-repeat;
+}
+
+/* gamepad and mouse glyphs: 18 px, 35 % silhouette + solid active part (readable at 1080p) */
+.key-glyph[class*='g-pad-'],
+.key-glyph[class*='g-mouse-'] {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* hold ring: dark rim + track + gauge, circle or stadium following the key (UI.md §2.7) */
+.hold {
+  position: absolute;
+  left: -1.0625rem; /* -width / 2, set by prompt.js */
+  top: -1.0625rem;
+  width: 2.125rem;
+  height: 2.125rem;
+  overflow: visible;
+  display: none;
+}
+.cap.is-hold .hold {
+  display: block;
+}
+.hold-rim {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 5; /* 1 px dark rim on each side of the 3 px gauge */
+}
+.hold-track {
+  fill: none;
+  stroke: var(--pt-track);
+  stroke-width: 2;
+}
+.hold-gauge {
+  fill: none;
+  stroke: var(--pt-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 100 102;
+  stroke-dashoffset: 101;
+  transition: stroke-dashoffset 150ms ease-out;
+}
+
+/* ---------------------------------------------------------------- glyph masks (glyphs/*.svg, drawn by DisDev) */
+.g-kb-arrow-up { -webkit-mask-image: url(glyphs/kb-arrow-up.svg); }
+.g-kb-arrow-down { -webkit-mask-image: url(glyphs/kb-arrow-down.svg); }
+.g-kb-arrow-left { -webkit-mask-image: url(glyphs/kb-arrow-left.svg); }
+.g-kb-arrow-right { -webkit-mask-image: url(glyphs/kb-arrow-right.svg); }
+.g-mouse-left { -webkit-mask-image: url(glyphs/mouse-left.svg); }
+.g-mouse-right { -webkit-mask-image: url(glyphs/mouse-right.svg); }
+.g-mouse-middle { -webkit-mask-image: url(glyphs/mouse-middle.svg); }
+.g-mouse-wheel { -webkit-mask-image: url(glyphs/mouse-wheel.svg); }
+.g-pad-dpad-up { -webkit-mask-image: url(glyphs/pad-dpad-up.svg); }
+.g-pad-dpad-down { -webkit-mask-image: url(glyphs/pad-dpad-down.svg); }
+.g-pad-dpad-left { -webkit-mask-image: url(glyphs/pad-dpad-left.svg); }
+.g-pad-dpad-right { -webkit-mask-image: url(glyphs/pad-dpad-right.svg); }
+.g-pad-face-south { -webkit-mask-image: url(glyphs/pad-face-south.svg); }
+.g-pad-face-east { -webkit-mask-image: url(glyphs/pad-face-east.svg); }
+.g-pad-face-west { -webkit-mask-image: url(glyphs/pad-face-west.svg); }
+.g-pad-face-north { -webkit-mask-image: url(glyphs/pad-face-north.svg); }
+.g-pad-bumper-l { -webkit-mask-image: url(glyphs/pad-bumper-l.svg); }
+.g-pad-bumper-r { -webkit-mask-image: url(glyphs/pad-bumper-r.svg); }
+.g-pad-trigger-l { -webkit-mask-image: url(glyphs/pad-trigger-l.svg); }
+.g-pad-trigger-r { -webkit-mask-image: url(glyphs/pad-trigger-r.svg); }
+.g-pad-stick-l { -webkit-mask-image: url(glyphs/pad-stick-l.svg); }
+.g-pad-stick-r { -webkit-mask-image: url(glyphs/pad-stick-r.svg); }
+.g-pad-stick-l-press { -webkit-mask-image: url(glyphs/pad-stick-l-press.svg); }
+.g-pad-stick-r-press { -webkit-mask-image: url(glyphs/pad-stick-r-press.svg); }
+.g-pad-menu { -webkit-mask-image: url(glyphs/pad-menu.svg); }
+.g-pad-view { -webkit-mask-image: url(glyphs/pad-view.svg); }
+
+/* ---------------------------------------------------------------- list opening (UI.md §9) */
+.comp.is-opening .row.is-new {
+  animation: pt-row-in 160ms var(--pt-ease) both;
+}
+.comp.is-flip-y.is-opening .row.is-new {
+  animation-name: pt-row-in-up;
+}
+@keyframes pt-row-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pt-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.375rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- reduced motion (UI.md §9): opacity only, 80 ms */
+.comp.is-reduced .cap,
+.comp.is-reduced .scroller {
+  transition: none;
+}
+.comp.is-reduced .origin,
+.comp.is-reduced .row,
+.comp.is-reduced .label {
+  transition-duration: 80ms;
+}
+.comp.is-reduced.is-opening .row.is-new {
+  animation: pt-fade-in 80ms ease-out both;
+  animation-delay: 0ms !important;
+}
+.comp.is-reduced .rows.is-in,
+.comp.is-reduced .ghost.is-out {
+  animation-duration: 80ms;
+}

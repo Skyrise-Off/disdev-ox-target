@@ -1,0 +1,105 @@
+/* DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+ * Dev preview only. Six synthetic backgrounds that mimic GTA V lighting (UI.md §4.4), drawn in CSS: no game image. */
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Segoe UI', sans-serif;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.scene iframe {
+  position: absolute;
+  border: 0;
+  width: 1024px;
+  height: 512px;
+  transform-origin: 0 0;
+  background: transparent;
+}
+.dot {
+  position: absolute;
+  pointer-events: none;
+}
+.prop {
+  position: absolute;
+}
+.hud {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font: 12px/1.4 Consolas, monospace;
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 2px #000;
+}
+.hud:empty,
+body.is-capture .hud {
+  display: none;
+}
+
+/* 0 concrete at noon */
+.bg-0 {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 240px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.04) 0 2px, transparent 2px 180px),
+    radial-gradient(ellipse at 30% 20%, #f4f2ec 0%, #dcd8cf 55%, #c8c3b8 100%);
+}
+.bg-0 .prop {
+  background: linear-gradient(#b9b3a6, #a39d90);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+/* 1 overcast sky over a car park */
+.bg-1 {
+  background:
+    linear-gradient(180deg, #d6dbe0 0%, #c3c9cf 45%, #8d939a 46%, #7c8289 100%);
+}
+.bg-1 .prop {
+  background: linear-gradient(#5a6068, #3e434a);
+  border-radius: 8px 8px 2px 2px;
+}
+/* 2 lit white interior wall */
+.bg-2 {
+  background:
+    radial-gradient(ellipse at 50% 0%, #fffdf6 0%, #f1eee6 50%, #dcd7cc 100%);
+}
+.bg-2 .prop {
+  background: linear-gradient(90deg, #e9e4d8, #f7f4ec 50%, #e2ddd0);
+  border: 2px solid #cfc8b8;
+}
+/* 3 street at night without street lights */
+.bg-3 {
+  background:
+    radial-gradient(circle at 82% 30%, rgba(255, 190, 120, 0.25) 0 2px, transparent 40px),
+    radial-gradient(circle at 12% 40%, rgba(160, 190, 255, 0.18) 0 2px, transparent 50px),
+    linear-gradient(180deg, #05070b 0%, #0b0f16 60%, #121821 100%);
+}
+.bg-3 .prop {
+  background: linear-gradient(#1d232c, #141920);
+  border: 1px solid #262d38;
+}
+/* 4 saturated neons (pink / cyan) */
+.bg-4 {
+  background:
+    radial-gradient(ellipse at 25% 35%, rgba(255, 40, 170, 0.85) 0%, transparent 45%),
+    radial-gradient(ellipse at 75% 60%, rgba(0, 230, 255, 0.75) 0%, transparent 45%),
+    linear-gradient(135deg, #2a0838, #071a2e);
+}
+.bg-4 .prop {
+  background: linear-gradient(#3a1240, #1a0a24);
+  box-shadow: 0 0 40px rgba(255, 60, 200, 0.6);
+}
+/* 5 dark interior with a warm lamp */
+.bg-5 {
+  background:
+    radial-gradient(ellipse at 70% 15%, rgba(255, 170, 90, 0.35) 0%, transparent 40%),
+    linear-gradient(180deg, #17120f 0%, #0d0a08 100%);
+}
+.bg-5 .prop {
+  background: linear-gradient(#2b2219, #1c160f);
+  border: 1px solid #3a2e22;
+}
