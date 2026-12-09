@@ -52,7 +52,7 @@ E (or D-pad right) interacts. With several options the prompt shows `⋮`: press
 ### Credits and legal
 - ox_target © 2022 Overextended, MIT (see `LICENSE`). Proximity modifications © 2026 DisDev, MIT. Details in `NOTICE.md`.
 - Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
-- DisDev — Discord: https://discord.gg/HdTVHwM38r
+- DisDev — Discord: https://discord.gg/DrSNm7w7tP
 
 ---
 
@@ -70,7 +70,7 @@ E (or D-pad right) interacts. With several options the prompt shows `⋮`: press
 - **Champs facultatifs** `hold` (maintien, 250–3000 ms) et `inspect` (loupe) : ignorés sans risque par l'ox_target officiel.
 - **Seul écart de sens** : en proximité, `canInteract` reçoit `coords` = l'ancre de l'interaction (os, décalage, point le plus proche de la zone ou de l'entité) et `distance` = joueur → ancre.
 - **Sécurité** : `groups`, `items`, `distance` et `canInteract` ne filtrent que l'affichage côté client ; chaque script vérifie tout côté serveur.
-- Fork non officiel, non affilié à Rockstar Games ni à Take-Two Interactive. Crédits : Overextended (ox_target, MIT), DisDev (modifications, MIT) — https://discord.gg/HdTVHwM38r
+- Fork non officiel, non affilié à Rockstar Games ni à Take-Two Interactive. Crédits : Overextended (ox_target, MIT), DisDev (modifications, MIT) — https://discord.gg/DrSNm7w7tP
 
 ---
 

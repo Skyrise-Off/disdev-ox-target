@@ -3,7 +3,7 @@
 Unofficial fork of **ox_target** by Overextended (MIT License, Copyright (c) 2022 Overextended, see `LICENSE`).
 Not supported by Overextended: report issues to this fork, not upstream.
 
-Modifications and additions: Copyright (c) 2026 DisDev, MIT License (https://discord.gg/HdTVHwM38r).
+Modifications and additions: Copyright (c) 2026 DisDev, MIT License (https://discord.gg/DrSNm7w7tP).
 
 ## Files added by the fork
 

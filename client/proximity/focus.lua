@@ -1,4 +1,4 @@
--- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
 -- Choice of the single focused anchor (SPEC §5.3): cone, score, hysteresis; occlusion with async probes (§5.4).
 -- Scoring and hysteresis are pure Lua (tested offline); probes use natives and only run in game.

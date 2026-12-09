@@ -1,6 +1,6 @@
 # DUI contract — proximity prompt page
 
-> DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+> DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 > Contract between `client/proximity/dui.lua` (Lua) and `web/prompt/` (DUI page). Visual rules: `docs/UI.md`. Any change here is announced to both sides.
 
 ## 1. Page, canvas, anchor

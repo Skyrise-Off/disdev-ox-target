@@ -1,4 +1,4 @@
-// DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+// DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 // Dev preview only (never loaded in game). Mimics Lua: the prompt page runs in an iframe of 1024x512, scaled by u/r
 // and placed so that its anchor (DUI-CONTRACT §1) falls on a scene point, exactly like DrawSprite + SetDrawOrigin.
 // Messages are the real contract messages (postMessage = SendDuiMessage). Far dots use the real sprites/dot_64.png.

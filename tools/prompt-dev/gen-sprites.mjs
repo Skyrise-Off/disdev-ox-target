@@ -1,4 +1,4 @@
-// DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+// DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 // Dev tooling only: renders the runtime-texture PNGs loaded by Lua (DUI-CONTRACT §6) with a transparent background.
 //   node tools/prompt-dev/gen-sprites.mjs
 // sprites/dot_64.png        far dot: ring Ø36 (= Ø10 at 1080p, stroke 2 -> 7.2) centred in 64x64, halo baked in

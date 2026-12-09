@@ -1,4 +1,4 @@
--- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
 -- Draw thread (SPEC §8.1): runs every frame only while a dot or a prompt is on screen, stops 1 s after the last
 -- one. Positions, score and hysteresis, dots (DrawSprite), the DUI sprite, fades, controls and hold.

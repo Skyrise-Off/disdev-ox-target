@@ -1,4 +1,4 @@
--- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
 -- Scan thread (SPEC §8.1): nearby zones and entities, anchors, option filters with a canInteract budget.
 -- Options are never modified: the visibility of each option is cached per anchor in a weak-keyed table.

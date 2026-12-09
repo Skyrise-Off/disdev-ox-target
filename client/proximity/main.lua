@@ -1,4 +1,4 @@
--- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
 -- Entry point of the proximity prompts, called at the end of client/main.lua (upstream) with a few of its locals.
 -- Tuning constants live in client/proximity/settings.lua; this file reads the convars, gates (SPEC §3.4) and

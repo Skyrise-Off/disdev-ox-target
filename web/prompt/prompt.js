@@ -1,5 +1,5 @@
 /*
- * DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+ * DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
  * Proximity prompt / list DUI page. Displays what Lua sends and nothing else: no game logic, no timers at rest.
  * Contract: docs/DUI-CONTRACT.md (messages, anchor, glyph ids).
  * Vanilla JS for Chromium 103 (FiveM CEF), no build step, no innerHTML.

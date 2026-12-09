@@ -1,4 +1,4 @@
-// DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+// DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 // Dev tooling only (never loaded in game): static server + Chromium 103 launcher for the prompt page.
 // Uses the studio's pinned Playwright (outils/nui/cef103) and portable Chromium 103 (outils/bin/chromium-103) when
 // present; set OXT_PLAYWRIGHT (path to playwright-core index.mjs) and OXT_CHROMIUM (chrome.exe) elsewhere.

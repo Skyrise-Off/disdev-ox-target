@@ -1,4 +1,4 @@
-// DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+// DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 // Dev tooling only: screenshots of every dev.html state over the 6 backgrounds, in Chromium 103 (FiveM CEF engine).
 //   node tools/prompt-dev/capture.mjs [--out <dir>] [--states a,b] [--bgs 0,3] [--viewports 1920x1080,1280x720]
 // Default output: tests/out/captures/ at the repository root (never committed).

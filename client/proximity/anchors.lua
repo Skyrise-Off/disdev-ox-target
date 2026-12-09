@@ -1,4 +1,4 @@
--- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
 -- Anchors: where a dot / prompt sits (SPEC §5.1) and the point of an entity or zone closest to the player.
 -- The geometry helpers work on plain numbers so the offline tests can run them without the game.

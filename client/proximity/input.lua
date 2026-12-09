@@ -1,4 +1,4 @@
--- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
 -- Interact key `ox_target_interact`, list navigation, hold, re-check before execution, anti double press,
 -- and the call to upstream executeOption once currentTarget is filled (SPEC §3.2, §3.3, §3.5, §6).

@@ -1,4 +1,4 @@
--- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
 -- Fixed tuning values (named constants, not convars: SPEC §10) and convar parsing.
 -- Pure Lua: no native is called here, so the offline tests can load it as is.

@@ -1,4 +1,4 @@
--- DisDev — ox_target proximity fork, MIT, https://discord.gg/HdTVHwM38r
+-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
 -- The DUI page of the prompt and list (contract: docs/DUI-CONTRACT.md, version 1), the dot texture, the glyphs
 -- and a native text fallback when the DUI cannot be created (UI.md §2.10).
