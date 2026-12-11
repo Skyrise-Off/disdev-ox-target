@@ -152,7 +152,7 @@ With a prompt, `canInteract(entity, distance, coords, name, bone)` receives the 
 - **Bug or idea:** [open an issue](https://github.com/Skyrise-Off/disdev-ox-target/issues/new/choose).
 - **Want to contribute:** read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-If it is useful to you, a star helps others find it.
+If it is useful to you, a star helps others find it. You can also support our free scripts on [Patreon](https://www.patreon.com/disdevoff): it is optional, and the script stays free for everyone.
 
 ## Credits
 

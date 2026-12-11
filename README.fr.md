@@ -70,6 +70,8 @@ F est la touche « Monter dans un véhicule » du joueur. Détails dans le [READ
 
 Une question ? Ouvrez un ticket sur notre [Discord](https://discord.gg/DrSNm7w7tP). Un bug ? [Ouvrez une issue](https://github.com/Skyrise-Off/disdev-ox-target/issues/new/choose).
 
+Vous pouvez soutenir nos scripts gratuits sur [Patreon](https://www.patreon.com/disdevoff) : c'est facultatif, et le script reste gratuit pour tous.
+
 <div align="center">
 <sub>Non affilié à Overextended, Rockstar Games ou Take-Two Interactive.</sub>
 </div>
