@@ -73,13 +73,16 @@ function proximity.init(hooks)
     input.registerKey()
 
     -- scan thread: 500 ms when nothing is around, 250 ms otherwise; the draw thread only runs when needed
+    -- (500 ms too for a player standing at a prompt)
     CreateThread(function()
+        local last, settled
+
         while true do
             if blocked() then
                 if #scan.list > 0 then scan.clear() end
                 Wait(settings.SCAN_IDLE_MS)
             else
-                local busy = scan.pass({ focused = ctx.displayed or ctx.target, menuOpen = hooks.getMenu() ~= nil })
+                local busy = scan.pass({ focused = ctx.displayed or ctx.target, menuOpen = hooks.getMenu() ~= nil, settled = settled })
                 local list = scan.list
 
                 for i = 1, #list do
@@ -89,7 +92,12 @@ function proximity.init(hooks)
                     end
                 end
 
-                Wait(busy and settings.SCAN_ACTIVE_MS or settings.SCAN_IDLE_MS)
+                local coords = GetEntityCoords(cache.ped)
+                local still = last and #(coords - last) < settings.STILL_RANGE
+                settled = still and ctx.displayed ~= nil and ctx.displayed == ctx.target
+                last = coords
+
+                Wait(busy and not settled and settings.SCAN_ACTIVE_MS or settings.SCAN_IDLE_MS)
             end
         end
     end)

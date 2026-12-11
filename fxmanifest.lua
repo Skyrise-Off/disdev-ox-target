@@ -11,7 +11,7 @@ author 'Overextended'
 version '1.18.1'
 repository 'https://github.com/overextended/ox_target'
 description ''
-ox_target_proximity_version '1.0.0' -- DisDev proximity fork (version above stays upstream for lib.checkDependency)
+ox_target_proximity_version '1.0.1' -- DisDev proximity fork (version above stays upstream for lib.checkDependency)
 
 -- Manifest
 ui_page 'web/index.html'

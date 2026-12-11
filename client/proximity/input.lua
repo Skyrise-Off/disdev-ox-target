@@ -341,7 +341,7 @@ function input.registerKey()
         defaultKey = cfg.interactKey,
         defaultMapper = 'keyboard',
         secondaryKey = cfg.interactPad,
-        secondaryMapper = 'PAD_DIGITALBUTTON',
+        secondaryMapper = 'PAD_DIGITALBUTTONANY',
         onPressed = function() input.press() end,
         onReleased = function() input.release() end,
     })
@@ -353,7 +353,8 @@ local DisableControlAction = DisableControlAction
 local IsDisabledControlJustPressed = IsDisabledControlJustPressed
 
 -- Escape (199, 200, 322) is never read nor disabled: it opens the game menu, which hides the list like any other gate
-local LIST_CONTROLS = { 14, 15, 16, 17, 241, 242, 172, 173, 177, 194, 25 }
+-- 241 and 242 (cursor wheel) are only read: they do nothing on foot
+local LIST_CONTROLS = { 14, 15, 16, 17, 172, 173, 177, 194, 25 }
 
 ---Disables E (38/51) while a prompt is focused; navigation controls only while the list is open.
 function input.controls()

@@ -17,9 +17,12 @@ settings.HANDLE_MAX = 1.6 -- m: a door handle bone further than this from its do
 settings.HEIGHT_GATE = 2.5 -- anchors more than this above/below the player are ignored (other floor)
 settings.CANINTERACT_BUDGET = 12 -- canInteract calls per scan pass
 settings.RECHECK_MS = 500 -- every anchor is re-evaluated at least this often
+settings.OBJECT_EVERY = 2 -- the object pool (the largest) is read one pass out of this many...
+settings.OBJECT_EVERY_SETTLED = 4 -- ...and this many while the player stands at a prompt
 settings.OBJECT_SLICE = 128 -- object pool handled in slices of this size, one frame apart (2 natives per object)
 settings.SCAN_IDLE_MS = 500 -- scan period when nothing is around
 settings.SCAN_ACTIVE_MS = 250 -- scan period when something is around
+settings.STILL_RANGE = 0.3 -- m: a player who moved less than this in front of a settled prompt is scanned at the idle period
 settings.ENTITY_MARGIN = 5.0 -- entities whose origin is within (range + margin) are considered (large vehicles)
 settings.OBJECT_SPEED = 15.0 -- m/s: a far object is only re-read once the player could have reached it (sprint, push)
 settings.MAX_DRAW_ANCHORS = 8 -- anchors whose position the draw thread updates per frame (nearest first, SPEC §8.1)
@@ -33,7 +36,10 @@ settings.OCCLUSION_TTL = 200 -- a line-of-sight result is trusted this long (foc
 settings.DOT_PROBE_MS = 300 -- dots are re-probed at least this often
 settings.OCCLUSION_TOLERANCE = 0.35 -- a hit this close to the anchor still counts as visible
 settings.OCCLUSION_TOP = 4 -- best focus candidates that get a camera probe each refresh
-settings.PROBES_PER_FRAME = 2 -- new async probes started per frame at most
+settings.PROBES_PER_PASS = 4 -- new async probes started per decision of the draw thread at most
+settings.THINK_MS = 60 -- the draw thread decides what to show this often...
+settings.THINK_STEADY_MS = 150 -- ...and this often once the prompt is settled
+settings.MOVE_EPSILON = 0.005 -- m: an anchor that moved more than this between two decisions is followed every frame
 settings.COOLDOWN_MS = 500 -- an anchor cannot be triggered again right after an action
 settings.DRAW_LINGER_MS = 1000 -- draw thread stops after this long with nothing on screen
 settings.HOLD_DEFAULT = 800
@@ -50,7 +56,7 @@ settings.FADE_OUT_MS = 100
 settings.PROMPT_IN_MS = 140
 settings.PRESS_MS = 90
 settings.GLYPH_POLL_MS = 500
-settings.STATE_POLL_MS = 100 -- progress bar and invBusy: read through another resource / a state bag, never every frame
+settings.STATE_POLL_MS = 300 -- progress bar and invBusy: read through another resource / a state bag, never every frame
 
 local MODES = { proximity = true, classic = true, both = true }
 

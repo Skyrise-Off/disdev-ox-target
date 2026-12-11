@@ -1,7 +1,8 @@
 -- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
--- Draw thread (SPEC §8.1): runs every frame only while a dot or a prompt is on screen, stops 1 s after the last
--- one. Positions, score and hysteresis, dots (DrawSprite), the DUI sprite, fades, controls and hold.
+-- Draw thread (SPEC §8.1): runs only while a dot or a prompt is on screen, stops 1 s after the last one.
+-- Two speeds: `think` (10 to 20 times a second) decides what is shown, `frame` (every frame) only draws, fades and
+-- reads the keys. A new native call belongs in `think` unless the game needs it every frame.
 -- No SendNuiMessage and no SendDuiMessage per frame: the page only hears about state changes.
 
 local settings = require 'client.proximity.settings'
@@ -15,6 +16,7 @@ local draw = {}
 
 local ctx, cfg
 local running = false
+local picked = {} -- anchors chosen to show a dot
 
 local COMPOSITION_W = settings.COMPOSITION_MAX_W -- logical px right of the anchor, upper bound (contract §4)
 local ROW_PITCH = 32
@@ -236,6 +238,9 @@ function draw.hideAll()
         ctx.dotAlpha[anchor] = nil
     end
 
+    table.wipe(ctx.wantedDots)
+    table.wipe(picked)
+
     focus.resetProbes()
 end
 
@@ -255,7 +260,8 @@ end
 
 ---------------------------------------------------------------- frame
 
-local pre, candidates, dotList, picked, work = {}, {}, {}, {}, {}
+local pre, candidates, dotList, work = {}, {}, {}, {}
+local NO_ANCHORS = {}
 local probesLeft = 0
 
 local function probe(anchor, field, ttl, from, now)
@@ -274,7 +280,16 @@ local function sortByScore(a, b)
     return a.score < b.score
 end
 
-local function frame(now, dt)
+---Flags an anchor whose point moved since the last decision (a car, a ped, a body the player walks around): only
+---those are read again every frame.
+local function trackMove(anchor, coords)
+    local last = anchor.thinkCoords
+    anchor.moving = last ~= nil and #(coords - last) > settings.MOVE_EPSILON
+    anchor.thinkCoords = coords
+end
+
+---Decides what is shown: focused target, dots and their opacity. Never draws.
+local function think(now)
     local ped = cache.ped
     local player = GetEntityCoords(ped)
     local cam = GetFinalRenderedCamCoord()
@@ -288,16 +303,18 @@ local function frame(now, dt)
     local safeTop = safe * m.screenH + SAFE_INSET * u
     local safeBottom = (1 - safe) * m.screenH - SAFE_INSET * u
 
-    focus.pollProbes(now)
-    probesLeft = settings.PROBES_PER_FRAME
+    -- an open list or a hold keeps its target: the other anchors are left alone until it ends
+    local locked = ctx.displayed ~= nil and (ctx.listOpen or ctx.hold ~= nil)
+
+    probesLeft = settings.PROBES_PER_PASS
     table.wipe(pre)
     table.wipe(candidates)
-    table.wipe(dotList)
+    if not locked then table.wipe(dotList) end
 
     ---------------------------------------------------------------- candidates and dots
     -- positions are only updated for the nearest anchors chosen by the scan (SPEC §8.1, perf audit), plus the
     -- displayed and focused ones so an open prompt never freezes
-    local list = draw.workList(scan.drawList, ctx.displayed, ctx.focusState.current, work)
+    local list = draw.workList(locked and NO_ANCHORS or scan.drawList, ctx.displayed, ctx.focusState.current, work)
 
     for i = 1, #list do
         local anchor = list[i]
@@ -306,6 +323,7 @@ local function frame(now, dt)
             local c = anchors.update(anchor, player)
 
             if c and anchors.sameFloor(anchor.nearest.z, player.z) then
+                trackMove(anchor, c)
                 local ready = input.ready(anchor, now)
                 local reach = anchors.reach(anchor, anchor == ctx.focusState.current)
 
@@ -335,7 +353,7 @@ local function frame(now, dt)
                             end
                         end
 
-                        if not anchor.noDot and not anchor.globalOnly and anchor.distance <= anchor.dotRange then
+                        if not locked and not anchor.noDot and not anchor.globalOnly and anchor.distance <= anchor.dotRange then
                             dotList[#dotList + 1] = anchor
                         end
                     end
@@ -402,7 +420,111 @@ local function frame(now, dt)
 
     ctx.target = target
 
+    ---------------------------------------------------------------- dots
+    local displayed = ctx.displayed
+
+    if not locked then
+        for i = #dotList, 1, -1 do
+            local anchor = dotList[i]
+            if anchor == displayed or focus.visibility(anchor, 'camOccl', now, settings.DOT_PROBE_MS) == false then
+                table.remove(dotList, i)
+            end
+        end
+
+        draw.pickDots(dotList, settings.dotBudget(cfg), m.screenW, m.screenH, picked)
+    end
+
+    local wanted = ctx.wantedDots
+    table.wipe(wanted)
+
+    for i = 1, #picked do
+        local anchor = picked[i]
+
+        if locked and not anchor.dead then
+            local c = anchors.update(anchor, player)
+            if c then trackMove(anchor, c) end
+        end
+
+        probe(anchor, 'camOccl', settings.DOT_PROBE_MS, cam, now)
+
+        if anchor ~= displayed and focus.visibility(anchor, 'camOccl', now, settings.DOT_PROBE_MS) == true then
+            local a = anchors.dotAlpha(anchor.distance, cfg.promptDistance, anchor.dotRange) * DOT_MAX_ALPHA
+
+            -- dots under the open prompt / list are dimmed (UI.md §8)
+            if displayed and ctx.alpha > 0 and displayed.onScreen and not displayed.large then
+                local ox = (anchor.sx - displayed.sx) * m.screenW / u
+                local oy = (anchor.sy - displayed.sy) * m.screenH / u
+                if ctx.drawFlipX then ox = -ox end
+                local rows = ctx.listOpen and math.min(#ctx.options, 5) or 0
+                local bottom = rows > 0 and (rows * ROW_PITCH + 24) or 20
+                if ctx.drawFlipY then oy = -oy end
+
+                if ox >= -28 and ox <= COMPOSITION_W and oy >= -28 and oy <= bottom + 8 then
+                    a = math.min(a, DIMMED)
+                end
+            end
+
+            wanted[anchor] = a
+        end
+    end
+end
+
+---Side of the anchor the composition opens on (only while on screen).
+local function updateFlips(displayed, now)
+    if displayed.large then
+        ctx.flipX, ctx.flipY = false, false
+        return
+    end
+
+    if not displayed.onScreen then return end
+
+    local m = dui.metrics(now)
+    local u = m.u
+    local inset = SAFE_INSET * u
+    local safeRight, safeBottom = (1 - m.safe) * m.screenW - inset, (1 - m.safe) * m.screenH - inset
+    local px, py = displayed.sx * m.screenW, displayed.sy * m.screenH
+    local compW = dui.layoutWidth
+        or draw.compositionWidth(ctx.options, ctx.listOpen, #ctx.options > 1, dui.glyphText)
+    local fxNew = draw.flip(ctx.flipX, px + compW * u, safeRight, FLIP_MARGIN * u)
+    local rows = ctx.listOpen and math.min(#ctx.options, 5) or 0
+    local fyNew = rows > 1 and draw.flip(ctx.flipY, py + (rows * ROW_PITCH + 24) * u, safeBottom, FLIP_MARGIN * u)
+        or false
+
+    if fxNew ~= ctx.flipX or fyNew ~= ctx.flipY then
+        ctx.flipX, ctx.flipY = fxNew, fyNew
+
+        if ctx.signature then dui.send({ action = 'flip', x = fxNew, y = fyNew }, true) end
+    end
+end
+
+---Keeps what is drawn on something that moves in place between two decisions.
+local function followMoving()
+    local player
+
+    local displayed = ctx.displayed
+    if displayed and displayed.moving and not displayed.large and not displayed.dead then
+        player = GetEntityCoords(cache.ped)
+        anchors.update(displayed, player)
+    end
+
+    for anchor in pairs(ctx.dotAlpha) do
+        if anchor.moving and anchor ~= displayed and not anchor.dead then
+            player = player or GetEntityCoords(cache.ped)
+            anchors.update(anchor, player)
+        end
+    end
+end
+
+---Draws what `think` decided, one frame.
+---@param thought boolean `think` just ran
+---@return boolean busy something is on screen
+local function frame(now, dt, thought)
+    local target = ctx.target
+    if target and target.dead then target = nil end
+
     ---------------------------------------------------------------- prompt / list
+    local drew = false
+    local refreshed = thought
     local promptsAllowed = dui.isReady() or dui.isFallback()
     ---@type table?
     local displayed = ctx.displayed
@@ -429,34 +551,19 @@ local function frame(now, dt)
     end
 
     local painted = dui.tick()
+    followMoving()
 
     if displayed then
         if ctx.contentDirty or ctx.scanVersion ~= scan.version then
             ctx.scanVersion = scan.version
             ctx.contentDirty = false
+            refreshed = true
             input.refreshOptions()
 
             if #ctx.options == 0 and ctx.listOpen then input.closeList() end
         end
 
-        -- flips (only while on screen)
-        if displayed.large then
-            ctx.flipX, ctx.flipY = false, false
-        elseif displayed.onScreen then
-            local px, py = displayed.sx * m.screenW, displayed.sy * m.screenH
-            local compW = dui.layoutWidth
-                or draw.compositionWidth(ctx.options, ctx.listOpen, #ctx.options > 1, dui.glyphText)
-            local fxNew = draw.flip(ctx.flipX, px + compW * u, safeRight, FLIP_MARGIN * u)
-            local rows = ctx.listOpen and math.min(#ctx.options, 5) or 0
-            local fyNew = rows > 1 and draw.flip(ctx.flipY, py + (rows * ROW_PITCH + 24) * u, safeBottom, FLIP_MARGIN * u)
-                or false
-
-            if fxNew ~= ctx.flipX or fyNew ~= ctx.flipY then
-                ctx.flipX, ctx.flipY = fxNew, fyNew
-
-                if ctx.signature then dui.send({ action = 'flip', x = fxNew, y = fyNew }, true) end
-            end
-        end
+        if refreshed then updateFlips(displayed, now) end
 
         -- the signature (strings + table) is only rebuilt when the options or the list state changed
         if #ctx.options > 0 and (ctx.signedStamp ~= ctx.optionsStamp or ctx.signedList ~= ctx.listOpen) then
@@ -487,9 +594,12 @@ local function frame(now, dt)
 
         ctx.shown = visible and ctx.alpha > 0
 
-        if ctx.alpha > 0 then
-            local coords = not displayed.large and displayed.coords or nil
+        local coords = not displayed.large and displayed.coords or nil
+
+        -- no coords = its entity was deleted: nothing to draw on (nil means the fixed prompt of a large zone)
+        if ctx.alpha > 0 and (coords or displayed.large) then
             local scale = 1
+            drew = true
 
             if not cfg.reducedMotion and visible and ctx.alpha < 1 then scale = 0.92 + 0.08 * ctx.alpha end
 
@@ -515,42 +625,7 @@ local function frame(now, dt)
     local budget = settings.dotBudget(cfg)
     local drawn = 0
 
-    for i = #dotList, 1, -1 do
-        local anchor = dotList[i]
-        if anchor == displayed or focus.visibility(anchor, 'camOccl', now, settings.DOT_PROBE_MS) == false then
-            table.remove(dotList, i)
-        end
-    end
-
-    draw.pickDots(dotList, budget, m.screenW, m.screenH, picked)
-
     local wanted = ctx.wantedDots
-    table.wipe(wanted)
-
-    for i = 1, #picked do
-        local anchor = picked[i]
-        probe(anchor, 'camOccl', settings.DOT_PROBE_MS, cam, now)
-
-        if focus.visibility(anchor, 'camOccl', now, settings.DOT_PROBE_MS) == true then
-            local a = anchors.dotAlpha(anchor.distance, cfg.promptDistance, anchor.dotRange) * DOT_MAX_ALPHA
-
-            -- dots under the open prompt / list are dimmed (UI.md §8)
-            if displayed and ctx.alpha > 0 and displayed.onScreen and not displayed.large then
-                local ox = (anchor.sx - displayed.sx) * m.screenW / u
-                local oy = (anchor.sy - displayed.sy) * m.screenH / u
-                if ctx.drawFlipX then ox = -ox end
-                local rows = ctx.listOpen and math.min(#ctx.options, 5) or 0
-                local bottom = rows > 0 and (rows * ROW_PITCH + 24) or 20
-                if ctx.drawFlipY then oy = -oy end
-
-                if ox >= -28 and ox <= COMPOSITION_W and oy >= -28 and oy <= bottom + 8 then
-                    a = math.min(a, DIMMED)
-                end
-            end
-
-            wanted[anchor] = a
-        end
-    end
 
     -- fade every dot toward its target (0 when no longer wanted), within the per-frame budget
     for anchor in pairs(wanted) do
@@ -574,10 +649,10 @@ local function frame(now, dt)
         end
     end
 
-    ClearDrawOrigin()
+    if drew or drawn > 0 then ClearDrawOrigin() end
 
     if cfg.debug then
-        list = scan.list
+        local list = scan.list
 
         for i = 1, #list do
             local anchor = list[i]
@@ -601,6 +676,7 @@ end
 local function loop()
     local lastBusy = GetGameTimer()
     local last = lastBusy
+    local thinkAt = 0
 
     dui.ensure()
 
@@ -609,12 +685,23 @@ local function loop()
         local dt = now - last
         last = now
 
-        if ctx.blocked() then
+        local due = now >= thinkAt
+
+        if due and ctx.blocked() then
             draw.hideAll()
             break
         end
 
-        if frame(now, dt) or #scan.list > 0 and ctx.target then
+        -- probe results are lost when they are not read on the following frames
+        focus.pollProbes(now)
+
+        if due then
+            think(now)
+            local steady = ctx.displayed ~= nil and ctx.displayed == ctx.target
+            thinkAt = now + (steady and settings.THINK_STEADY_MS or settings.THINK_MS)
+        end
+
+        if frame(now, dt, due) or #scan.list > 0 and ctx.target then
             lastBusy = now
         elseif now - lastBusy > settings.DRAW_LINGER_MS then
             break

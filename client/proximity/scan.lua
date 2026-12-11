@@ -20,7 +20,7 @@ scan.version = 0
 local hooks, cfg, api
 local globalOptions -- addGlobalOption list (api.getTargetOptions().__global)
 local passId = 0
-local objectTurn = false
+local objectPasses = 0 -- passes since the object pool was last read
 local nearSkipped = false -- a prefiltered global-only entity is close enough to keep the fast scan period
 local budget = { left = 0 } -- canInteract budget of the current pass (reused, no allocation per pass)
 
@@ -220,7 +220,7 @@ function scan.checkObjectCache(px, py, pz, now)
 end
 
 ---@return boolean objectsScanned
-local function scanEntities(player, ped, wanted2)
+local function scanEntities(player, ped, wanted2, settled)
     local radius = math.max(cfg.dotDistance, cfg.promptDistance) + settings.ENTITY_MARGIN
     local radius2 = radius * radius
 
@@ -230,8 +230,9 @@ local function scanEntities(player, ped, wanted2)
     pool = GetGamePool('CPed')
     for i = 1, #pool do scanEntity(pool[i], player, radius2, ped, wanted2) end
 
-    objectTurn = not objectTurn
-    if not objectTurn then return false end
+    objectPasses = objectPasses + 1
+    if objectPasses < (settled and settings.OBJECT_EVERY_SETTLED or settings.OBJECT_EVERY) then return false end
+    objectPasses = 0
 
     -- the object pool never shares a frame with the vehicle and ped pools (no resmon peak)
     Wait(0)
@@ -384,7 +385,7 @@ function scan.globalList()
 end
 
 ---One scan pass. Returns true when something is close enough to use the fast period.
----@param ctx { focused?: table, menuOpen: boolean }
+---@param ctx { focused?: table, menuOpen: boolean, settled?: boolean }
 ---@return boolean busy
 function scan.pass(ctx)
     passId = passId + 1
@@ -397,7 +398,7 @@ function scan.pass(ctx)
     nearSkipped = false
 
     scanZones()
-    local objectsScanned = scanEntities(player, ped, wanted * wanted)
+    local objectsScanned = scanEntities(player, ped, wanted * wanted, ctx.settled)
     player = GetEntityCoords(ped)
 
     -- drop anchors that disappeared (objects are only checked on their turn)
