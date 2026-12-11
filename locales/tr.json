@@ -13,5 +13,9 @@
   "debug_object": "(Debug) Nesne",
   "debug_global": "(Debug) Genel",
   "toggle_targeting": "Hedeflemeyi aç/kapa",
-  "go_back": "Geri dön"
+  "go_back": "Geri dön",
+  "enter_seat": "Bin",
+  "vehicle_door": "Kapı",
+  "vehicle_hood": "Kaput",
+  "vehicle_trunk": "Bagaj"
 }

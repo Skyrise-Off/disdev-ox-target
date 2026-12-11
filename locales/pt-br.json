@@ -12,5 +12,9 @@
   "debug_vehicle": "(Debug) Veículo",
   "debug_object": "(Debug) Objeto",
   "toggle_targeting": "Alternar mira",
-  "go_back": "Voltar"
+  "go_back": "Voltar",
+  "enter_seat": "Entrar",
+  "vehicle_door": "Porta",
+  "vehicle_hood": "Capô",
+  "vehicle_trunk": "Porta-malas"
 }

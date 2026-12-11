@@ -32,6 +32,10 @@ const LONG64 = 'Déposer les documents confidentiels dans le coffre-fort du bure
 const STATES = {
   dot: { msgs: [], dotsOnly: true },
   prompt: { msgs: [{ action: 'prompt', option: opt('Ouvrir la porte'), more: false }] },
+  'prompt-enter': { msgs: [{ action: 'prompt', option: opt('Portière', 'dd:car-door'), more: false, enter: { glyph: 'kb:F', label: 'Monter', icon: 'fa-solid fa-right-to-bracket' } }] },
+  'prompt-enter-more': { msgs: [{ action: 'prompt', option: opt('Portière', 'dd:car-door'), more: true, enter: { glyph: 'kb:F', label: 'Monter', icon: 'fa-solid fa-right-to-bracket' } }] },
+  'prompt-enter-flip': { msgs: [{ action: 'prompt', option: opt('Portière', 'dd:car-door'), more: false, flipX: true, enter: { glyph: 'kb:F', label: 'Monter', icon: 'fa-solid fa-right-to-bracket' } }] },
+  'prompt-enter-pad': { msgs: [{ action: 'prompt', option: opt('Portière', 'dd:car-door'), more: false, enter: { glyph: 'pad:face-north', label: 'Monter', icon: 'fa-solid fa-right-to-bracket' } }] },
   'prompt-icon': { msgs: [{ action: 'prompt', option: opt('Billets marqués', 'fa-solid fa-money-bill-wave'), more: false }] },
   'prompt-counter': { msgs: [{ action: 'prompt', option: opt('Stockage (0/6)', 'fa-solid fa-box'), more: true }] },
   inspect: { msgs: [{ action: 'prompt', option: opt('Examiner le lecteur', 'fa-solid fa-magnifying-glass'), more: false }], wait: 120 },

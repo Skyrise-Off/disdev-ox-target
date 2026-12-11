@@ -11,5 +11,9 @@
   "debug_ped": "(Debug) Ped",
   "debug_vehicle": "(Debug) Ajoneuvo",
   "debug_object": "(Debug) Objekti",
-  "toggle_targeting": "Päällä/Pois tähtäys"
+  "toggle_targeting": "Päällä/Pois tähtäys",
+  "enter_seat": "Nouse kyytiin",
+  "vehicle_door": "Ovi",
+  "vehicle_hood": "Konepelti",
+  "vehicle_trunk": "Tavaratila"
 }

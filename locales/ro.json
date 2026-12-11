@@ -13,5 +13,9 @@
   "debug_object": "(Debug) Obiect",
   "debug_global": "(Debug) Global",
   "toggle_targeting": "Foloseste ochiul",
-  "go_back": "Întoarce-te"
+  "go_back": "Întoarce-te",
+  "enter_seat": "Urcă",
+  "vehicle_door": "Ușă",
+  "vehicle_hood": "Capotă",
+  "vehicle_trunk": "Portbagaj"
 }

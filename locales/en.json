@@ -23,5 +23,9 @@
   "key_shift": "SHIFT",
   "key_ctrl": "CTRL",
   "key_alt": "ALT",
-  "key_tab": "TAB"
+  "key_tab": "TAB",
+  "enter_seat": "Get in",
+  "vehicle_door": "Door",
+  "vehicle_hood": "Hood",
+  "vehicle_trunk": "Trunk"
 }

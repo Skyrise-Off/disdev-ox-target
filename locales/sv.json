@@ -13,5 +13,9 @@
   "debug_object": "(Debug) Objekt",
   "debug_global": "(Debug) Global",
   "toggle_targeting": "Växla Target",
-  "go_back": "Gå tillbaka"
+  "go_back": "Gå tillbaka",
+  "enter_seat": "Kliv in",
+  "vehicle_door": "Dörr",
+  "vehicle_hood": "Motorhuv",
+  "vehicle_trunk": "Bagagelucka"
 }

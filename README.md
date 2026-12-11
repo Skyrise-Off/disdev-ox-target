@@ -89,6 +89,7 @@ Using DisDev scripts? Pick the colours in game: `/disdev` > Interactions.
 | `ox_target:alwaysLabel` | `0` | `1` = label shown on inspect prompts |
 | `ox_target:holdAsPress` | `0` | `1` = a press replaces every hold |
 | `ox_target:reducedMotion` | `0` | `1` = fades only |
+| `ox_target:enterSeat` | `1` | At a door prompt, F gets in on that seat. `0` = the game's usual F |
 
 </details>
 

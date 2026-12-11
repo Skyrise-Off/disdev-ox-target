@@ -2,6 +2,11 @@
 
 Based on [ox_target 1.18.1](https://github.com/overextended/ox_target/releases/tag/v1.18.1). Versions below are those of this fork.
 
+## 1.1.0
+
+- Vehicle doors: F gets in on the seat behind the door you look at, shown as a second line under the prompt. Setting `ox_target:enterSeat` (on by default).
+- Vehicle prompts: short labels (Door, Hood, Trunk) and matching icons, with a car door icon drawn for this fork.
+
 ## 1.0.1
 
 - Faster: about half the client time with a list open (0.18 to 0.09 ms on our test server).

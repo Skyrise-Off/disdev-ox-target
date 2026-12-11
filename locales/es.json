@@ -11,5 +11,9 @@
   "debug_ped": "(Debug) Peatón",
   "debug_vehicle": "(Debug) Vehículo",
   "debug_object": "(Debug) Objeto",
-  "toggle_targeting": "Activar/Desactivar apuntado"
+  "toggle_targeting": "Activar/Desactivar apuntado",
+  "enter_seat": "Subir",
+  "vehicle_door": "Puerta",
+  "vehicle_hood": "Capó",
+  "vehicle_trunk": "Maletero"
 }

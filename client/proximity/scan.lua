@@ -172,6 +172,7 @@ local function scanEntity(entity, player, radius2, ped, wanted2)
                         anchor.entityType = entityType
                         anchor.model = model
                         anchor.boneIndex = boneIndex
+                        anchor.boneName = boneName
                         anchor.handleIndex = anchors.handleBone(entity, model, boneName)
                         anchor.dims = anchors.dims(model)
                         anchor.offset = kind == 'offset' and anchors.offsetFor(place, model) or nil

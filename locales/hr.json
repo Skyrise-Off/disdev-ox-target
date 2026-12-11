@@ -11,5 +11,9 @@
   "debug_ped": "(Debug) Ped",
   "debug_vehicle": "(Debug) Auto",
   "debug_object": "(Debug) Objekt",
-  "toggle_targeting": "Upali/Ugasi Target sistem"
+  "toggle_targeting": "Upali/Ugasi Target sistem",
+  "enter_seat": "Uđi",
+  "vehicle_door": "Vrata",
+  "vehicle_hood": "Hauba",
+  "vehicle_trunk": "Prtljažnik"
 }

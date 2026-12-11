@@ -13,5 +13,9 @@
   "debug_object": "(Debug) 物体",
   "debug_global": "(Debug) 全局对象",
   "toggle_targeting": "交互菜单",
-  "go_back": "返回"
+  "go_back": "返回",
+  "enter_seat": "上车",
+  "vehicle_door": "车门",
+  "vehicle_hood": "引擎盖",
+  "vehicle_trunk": "后备箱"
 }

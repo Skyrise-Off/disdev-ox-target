@@ -13,5 +13,9 @@
   "debug_object": "(Debug) Objekt",
   "debug_global": "(Debug) Global",
   "toggle_targeting": "Skift målretning",
-  "go_back": "Gå tilbage"
+  "go_back": "Gå tilbage",
+  "enter_seat": "Stig ind",
+  "vehicle_door": "Dør",
+  "vehicle_hood": "Motorhjelm",
+  "vehicle_trunk": "Bagagerum"
 }

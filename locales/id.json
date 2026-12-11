@@ -11,5 +11,9 @@
   "debug_ped": "(Debug) Ped",
   "debug_vehicle": "(Debug) Kendaraan",
   "debug_object": "(Debug) Objek",
-  "toggle_targeting": "Tombol penargetan"
+  "toggle_targeting": "Tombol penargetan",
+  "enter_seat": "Naik",
+  "vehicle_door": "Pintu",
+  "vehicle_hood": "Kap mesin",
+  "vehicle_trunk": "Bagasi"
 }

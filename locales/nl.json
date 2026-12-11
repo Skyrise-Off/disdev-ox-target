@@ -11,5 +11,9 @@
   "debug_ped": "(Debug) Ped",
   "debug_vehicle": "(Debug) Voertuig",
   "debug_object": "(Debug) Object",
-  "toggle_targeting": "Toggle richten"
+  "toggle_targeting": "Toggle richten",
+  "enter_seat": "Instappen",
+  "vehicle_door": "Portier",
+  "vehicle_hood": "Motorkap",
+  "vehicle_trunk": "Kofferbak"
 }

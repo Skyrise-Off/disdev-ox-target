@@ -330,6 +330,12 @@ body {
   height: 0.875rem;
   -webkit-mask-image: url(glyphs/more.svg);
 }
+/* DisDev icons (option icon 'dd:<name>'), same optical size as a Font Awesome icon */
+.badge-glyph[class*='g-dd-'] {
+  width: 1rem;
+  height: 1rem;
+}
+.g-dd-car-door { -webkit-mask-image: url(glyphs/car-door.svg); }
 .badge-back .badge-glyph {
   width: 0.75rem;
   height: 0.75rem;
@@ -395,6 +401,30 @@ body {
 .more-down .chevron {
   top: 1.4375rem;
   -webkit-mask-image: url(glyphs/chevron-down.svg);
+}
+
+/* second line under a prompt, e.g. [F] Get in at a vehicle door: same key and text as the main line */
+.sub {
+  position: absolute;
+  left: 0;
+  top: var(--pt-pitch);
+  width: 0;
+  height: 0;
+}
+.sub .row {
+  top: 0;
+}
+.sub .sub-key {
+  top: 50%;
+}
+.comp.is-flip-x .sub {
+  left: auto;
+  right: 0;
+}
+.comp.is-flip-x .sub .sub-key {
+  left: auto;
+  right: 0;
+  transform: translate(50%, -50%);
 }
 
 /* ---------------------------------------------------------------- key cap (UI.md §2.3, §2.7, §2.9) */

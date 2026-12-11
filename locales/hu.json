@@ -12,5 +12,9 @@
 "debug_vehicle": "(Hibakeresés) Jármű",
 "debug_object": "(Hibakeresés) Objekt",
 "toggle_targeting": "Célzó be- és kikapcsolása",
-"go_back": "Vissza"
+"go_back": "Vissza",
+"enter_seat": "Beszállás",
+"vehicle_door": "Ajtó",
+"vehicle_hood": "Motorháztető",
+"vehicle_trunk": "Csomagtartó"
 }

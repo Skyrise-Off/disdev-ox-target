@@ -6,5 +6,9 @@
   "toggle_hood": "Åpne/lukke panser",
   "toggle_trunk": "Åpne/lukke bagasjerom",
   "toggle_targeting": "Sikt",
-  "go_back": "Tilbake"
+  "go_back": "Tilbake",
+  "enter_seat": "Stig inn",
+  "vehicle_door": "Dør",
+  "vehicle_hood": "Panser",
+  "vehicle_trunk": "Bagasjerom"
 }

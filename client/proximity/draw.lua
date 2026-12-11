@@ -172,7 +172,7 @@ local function optionKey(option)
 end
 
 local function contentSignature()
-    local parts = { ctx.listOpen and 'L' or 'P' }
+    local parts = { ctx.listOpen and 'L' or 'P', ctx.enterLine and 'F' or '' }
 
     for i = 1, #ctx.options do
         parts[#parts + 1] = optionKey(ctx.options[i])
@@ -201,8 +201,16 @@ local function sendContent()
             flipY = ctx.flipY or nil,
         }, true)
     else
+        local enter
+
+        if ctx.enterLine then
+            local id, text = dui.controlGlyph(input.ENTER)
+            enter = { glyph = id, glyphText = text, label = locale('enter_seat'), icon = 'fa-solid fa-right-to-bracket' }
+        end
+
         dui.send({
             action = 'prompt',
+            enter = enter,
             option = dui.optionPayload(options[1], cfg.holdAsPress),
             more = #options > 1,
             disabled = ctx.unavailable or nil,
@@ -305,6 +313,8 @@ local function think(now)
 
     -- an open list or a hold keeps its target: the other anchors are left alone until it ends
     local locked = ctx.displayed ~= nil and (ctx.listOpen or ctx.hold ~= nil)
+
+    input.refreshEnterSeat()
 
     probesLeft = settings.PROBES_PER_PASS
     table.wipe(pre)
@@ -565,9 +575,13 @@ local function frame(now, dt, thought)
 
         if refreshed then updateFlips(displayed, now) end
 
-        -- the signature (strings + table) is only rebuilt when the options or the list state changed
-        if #ctx.options > 0 and (ctx.signedStamp ~= ctx.optionsStamp or ctx.signedList ~= ctx.listOpen) then
-            ctx.signedStamp, ctx.signedList = ctx.optionsStamp, ctx.listOpen
+        -- "get in" line under a door prompt: shown while F would take that free seat
+        local enterLine = input.enterSeat() ~= nil
+
+        -- the signature (strings + table) is only rebuilt when the options, the list state or the F line changed
+        if #ctx.options > 0
+            and (ctx.signedStamp ~= ctx.optionsStamp or ctx.signedList ~= ctx.listOpen or ctx.enterLine ~= enterLine) then
+            ctx.signedStamp, ctx.signedList, ctx.enterLine = ctx.optionsStamp, ctx.listOpen, enterLine
             local sig = contentSignature()
 
             if sig ~= ctx.signature then

@@ -12,5 +12,9 @@
   "debug_vehicle": "(Debug) Vozidlo",
   "debug_object": "(Debug) Objekt",
   "toggle_targeting": "Výběr zaměření",
-  "go_back": "Zpět"
+  "go_back": "Zpět",
+  "enter_seat": "Nastoupit",
+  "vehicle_door": "Dveře",
+  "vehicle_hood": "Kapota",
+  "vehicle_trunk": "Kufr"
 }

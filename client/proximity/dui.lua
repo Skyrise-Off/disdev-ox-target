@@ -77,10 +77,26 @@ function dui.fallbackText(label, upper)
     return text
 end
 
+-- built-in vehicle options (client/defaults.lua, kept as upstream): short label and clearer icon on the prompt
+local CAR_DOOR = { 'vehicle_door', 'dd:car-door' } -- dd: = icon drawn by DisDev (web/prompt/glyphs)
+local VEHICLE_OPTIONS = {
+    ['ox_target:driverF'] = CAR_DOOR,
+    ['ox_target:passengerF'] = CAR_DOOR,
+    ['ox_target:driverR'] = CAR_DOOR,
+    ['ox_target:passengerR'] = CAR_DOOR,
+    ['ox_target:bonnet'] = { 'vehicle_hood', 'fa-solid fa-car' },
+    ['ox_target:trunk'] = { 'vehicle_trunk', 'fa-solid fa-car-rear' },
+}
+
 ---Option as sent to the page (contract §2 Option).
 function dui.optionPayload(option, holdAsPress)
     if option.name == 'builtin:goback' then
         return { label = dui.cutLabel(option.label), back = true }
+    end
+
+    local builtin = VEHICLE_OPTIONS[option.name]
+    if builtin and option.resource == 'ox_target' then
+        return { label = dui.cutLabel(locale(builtin[1])), icon = builtin[2] }
     end
 
     return {
@@ -163,6 +179,17 @@ function dui.glyphFor(instructional, usingKeyboard, defaultKey, defaultPad)
     if defaultKey:match('^%w+$') and #defaultKey <= 4 then return 'kb:' .. defaultKey:upper() end
 
     return 'raw:' .. (value ~= '' and value or '?')
+end
+
+---Glyph of the enter-vehicle control (F, Y on a gamepad) for the "get in" line under a door prompt.
+---@param control integer
+---@return string id, string? text
+function dui.controlGlyph(control)
+    local id, text = dui.glyphFor(GetControlInstructionalButton(0, control, true), IsUsingKeyboard(0), 'F', 'RUP_INDEX')
+    local key = dui.namedKeyText(id)
+    if key then text = locale(key) end
+
+    return id, text
 end
 
 ---Translation key of the pill text of a named key (nil for letters, arrows, mouse, pad).

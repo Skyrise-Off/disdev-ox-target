@@ -11,5 +11,9 @@
   "debug_ped": "(Debug) Pešec",
   "debug_vehicle": "(Debug) Vozilo",
   "debug_object": "(Debug) Predmet",
-  "toggle_targeting": "Vklopi/Izklopi tretje oko"
+  "toggle_targeting": "Vklopi/Izklopi tretje oko",
+  "enter_seat": "Vstopi",
+  "vehicle_door": "Vrata",
+  "vehicle_hood": "Pokrov motorja",
+  "vehicle_trunk": "Prtljažnik"
   }

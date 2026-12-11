@@ -12,5 +12,9 @@
   "debug_vehicle": "(Debug) Pojazd",
   "debug_object": "(Debug) Obiekt",
   "toggle_targeting": "Przełącz celowanie",
-  "go_back": "Wróć"
+  "go_back": "Wróć",
+  "enter_seat": "Wsiądź",
+  "vehicle_door": "Drzwi",
+  "vehicle_hood": "Maska",
+  "vehicle_trunk": "Bagażnik"
 }

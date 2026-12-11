@@ -22,5 +22,9 @@
   "key_shift": "MAJ",
   "key_ctrl": "CTRL",
   "key_alt": "ALT",
-  "key_tab": "TAB"
+  "key_tab": "TAB",
+  "enter_seat": "Monter",
+  "vehicle_door": "Portière",
+  "vehicle_hood": "Capot",
+  "vehicle_trunk": "Coffre"
 }

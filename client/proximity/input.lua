@@ -347,10 +347,61 @@ function input.registerKey()
     })
 end
 
----------------------------------------------------------------- per frame controls (only while focused)
-
 local DisableControlAction = DisableControlAction
 local IsDisabledControlJustPressed = IsDisabledControlJustPressed
+
+---------------------------------------------------------------- F at a door: get in on that seat
+
+-- door (or seat) bone of a vehicle -> seat index of TaskEnterVehicle
+local SEATS = {
+    door_dside_f = -1, seat_dside_f = -1,
+    door_pside_f = 0, seat_pside_f = 0,
+    door_dside_r = 1, seat_dside_r = 1,
+    door_pside_r = 2, seat_pside_r = 2,
+}
+
+---Seat behind the door the prompt is on, nil for anything else.
+---@param anchor table?
+---@return integer?
+function input.seatFor(anchor)
+    if not anchor or anchor.kind ~= 'bone' or anchor.entityType ~= 2 then return nil end
+    return SEATS[anchor.boneName]
+end
+
+local ENTER = 23 -- F / Y: enter vehicle
+input.ENTER = ENTER
+
+---Checks the seat behind the displayed door prompt (called by draw's think, not every frame).
+---F keeps the game's behaviour when the setting is off, the list is open, there is no door or the seat is taken.
+function input.refreshEnterSeat()
+    local anchor = ctx.displayed
+    local seat = cfg.enterSeat and not ctx.listOpen and input.seatFor(anchor)
+
+    if seat and not IsVehicleSeatFree(anchor.entity, seat) then seat = nil end
+
+    ctx.enterSeat, ctx.enterAnchor = seat or nil, anchor
+end
+
+---Seat F gets in on right now, nil if none (a seat found for another prompt does not count).
+---@return integer?
+function input.enterSeat()
+    if ctx.enterAnchor ~= ctx.displayed or ctx.listOpen then return nil end
+    return ctx.enterSeat
+end
+
+---With a door prompt shown, F gets in on that seat instead of the one the game picks.
+local function enterControls()
+    local seat = input.enterSeat()
+    if not seat then return end
+
+    DisableControlAction(0, ENTER, true)
+
+    if IsDisabledControlJustPressed(0, ENTER) and not ctx.blocked(true) then
+        TaskEnterVehicle(cache.ped, ctx.displayed.entity, 10000, seat, 1.0, 1, 0)
+    end
+end
+
+---------------------------------------------------------------- per frame controls (only while focused)
 
 -- Escape (199, 200, 322) is never read nor disabled: it opens the game menu, which hides the list like any other gate
 -- 241 and 242 (cursor wheel) are only read: they do nothing on foot
@@ -360,6 +411,7 @@ local LIST_CONTROLS = { 14, 15, 16, 17, 172, 173, 177, 194, 25 }
 function input.controls()
     DisableControlAction(0, 38, true)
     DisableControlAction(0, 51, true)
+    enterControls()
 
     if ctx.listOpen then
         for i = 1, #LIST_CONTROLS do

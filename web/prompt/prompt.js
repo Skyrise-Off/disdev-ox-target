@@ -25,6 +25,7 @@
     'bumper-l', 'bumper-r', 'trigger-l', 'trigger-r', 'stick-l', 'stick-r', 'stick-l-press', 'stick-r-press', 'menu', 'view',
   ];
   var MOUSE_GLYPHS = ['left', 'right', 'middle', 'wheel'];
+  var DD_GLYPHS = ['car-door'];
   var FA_STYLES = /^(fa|fas|far|fab|fa-solid|fa-regular|fa-brands|fa-classic)$/;
   var INSPECT_ICON = /(^|\s)fa-(magnifying-glass|magnifying-glass-plus|search|search-plus)(\s|$)/;
   var COUNTER = /^(.*\S)\s*(\([^()]{1,12}\))$/;
@@ -41,6 +42,7 @@
   var moreUp = $('more-up');
   var moreDown = $('more-down');
   var cap = $('cap');
+  var sub = $('sub');
   var key = $('key');
   var keyText = $('key-text');
   var keyGlyph = $('key-glyph');
@@ -143,6 +145,25 @@
     });
     if (!hasStyle) tokens.unshift('fa-solid');
     return tokens.join(' ');
+  }
+
+  /** Icon badge: a DisDev glyph ('dd:<name>', drawn by us) or Font Awesome classes. Null without a valid icon. */
+  function iconBadge(icon, color) {
+    if (typeof icon === 'string' && icon.indexOf('dd:') === 0) {
+      var name = icon.slice(3);
+      if (DD_GLYPHS.indexOf(name) < 0) return null;
+      var db = el('span', 'badge');
+      db.appendChild(el('span', 'badge-glyph g-dd-' + name));
+      return db;
+    }
+    var cls = iconClasses(icon);
+    if (!cls) return null;
+    var ib = el('span', 'badge');
+    var i = el('i', cls);
+    var safe = safeIconColor(color);
+    if (safe) i.style.color = safe;
+    ib.appendChild(i);
+    return ib;
   }
 
   function isInspect(opt) {
@@ -349,6 +370,7 @@
     var right = 0;
     var rows = rowsEl.children;
     for (var i = 0; i < rows.length; i++) right = Math.max(right, rows[i].offsetWidth); // margin + content
+    if (sub.firstChild) right = Math.max(right, sub.firstChild.offsetWidth);
     var width = Math.ceil(right / cfg.density) + 4; // + halo
     if (width !== lastWidth) {
       lastWidth = width;
@@ -379,15 +401,8 @@
     } else if (inspect) {
       content.appendChild(el('span', 'inspect'));
     } else {
-      var cls = iconClasses(opt.icon);
-      if (cls) {
-        var ib = el('span', 'badge');
-        var i = el('i', cls);
-        var color = safeIconColor(opt.iconColor);
-        if (color) i.style.color = color;
-        ib.appendChild(i);
-        content.appendChild(ib);
-      }
+      var badge = iconBadge(opt.icon, opt.iconColor);
+      if (badge) content.appendChild(badge);
     }
     if (!content.firstChild) content.classList.add('is-bare');
 
@@ -421,6 +436,32 @@
     row.appendChild(built.content);
     row.dataset.inspect = built.inspect ? '1' : '';
     return row;
+  }
+
+  /** Second line under a prompt: its own small key and a dimmed label, e.g. [F] Get in (vehicle doors). */
+  function buildSub(enter) {
+    while (sub.firstChild) sub.removeChild(sub.firstChild);
+    if (!enter || typeof enter.label !== 'string' || !enter.label) return;
+    var g = resolveGlyph(enter.glyph, enter.glyphText);
+    var row = el('div', 'row is-sel');
+    var k = el('span', 'key sub-key' + (g.pill ? ' is-pill' : ''));
+    var kg = el('span', 'key-glyph' + (g.mask ? ' is-on g-' + g.mask : ''));
+    var kt = el('span', 'key-text');
+    kt.textContent = g.text;
+    k.appendChild(kg);
+    k.appendChild(kt);
+    var content = el('div', 'content');
+    var badge = iconBadge(enter.icon);
+    if (badge) content.appendChild(badge);
+    else content.classList.add('is-bare');
+    var label = el('span', 'label');
+    var text = el('span', 'text');
+    text.textContent = enter.label;
+    label.appendChild(text);
+    content.appendChild(label);
+    row.appendChild(k);
+    row.appendChild(content);
+    sub.appendChild(row);
   }
 
   function windowStart(sel, n, prev) {
@@ -535,6 +576,7 @@
     while (rowsEl.firstChild) rowsEl.removeChild(rowsEl.firstChild);
     var row = buildRow(opt, 0, 'prompt', msg.more === true);
     rowsEl.appendChild(row);
+    buildSub(msg.enter);
     comp.hidden = false;
     place();
     layoutCap();
@@ -553,6 +595,7 @@
     var options = Array.isArray(msg.options) ? msg.options.map(normOption) : [];
     if (!options.length) return hide();
     var fromPrompt = view.mode === 'prompt' && !comp.hidden;
+    buildSub(null);
     var submenu = msg.submenu === true && view.mode === 'list' && !comp.hidden;
     if (submenu) crossFade();
     else clearGhost();
@@ -647,6 +690,7 @@
     view.mode = null;
     view.options = [];
     comp.hidden = true;
+    buildSub(null);
     comp.classList.remove('is-prompt', 'is-list', 'is-opening', 'is-disabled');
     while (rowsEl.firstChild) rowsEl.removeChild(rowsEl.firstChild);
     ackPaint(msg && msg.seq);
@@ -705,6 +749,9 @@
     });
     PAD_GLYPHS.forEach(function (k) {
       names.push('pad-' + k);
+    });
+    DD_GLYPHS.forEach(function (k) {
+      names.push(k);
     });
     return Promise.all(
       names.map(function (n) {

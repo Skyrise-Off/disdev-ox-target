@@ -73,6 +73,7 @@ local MODES = { proximity = true, classic = true, both = true }
 ---@field backdrop boolean
 ---@field uppercase boolean
 ---@field reducedMotion boolean
+---@field enterSeat boolean
 ---@field accent string?
 ---@field color string?
 ---@field textColor string?
@@ -159,6 +160,7 @@ function settings.read(getConvar, warnFn)
         backdrop = flag('ox_target:backdrop', false),
         uppercase = flag('ox_target:uppercase', true),
         reducedMotion = flag('ox_target:reducedMotion', false),
+        enterSeat = flag('ox_target:enterSeat', true),
         accent = color('ox_target:accent'),
         color = color('ox_target:color'),
         textColor = color('ox_target:textColor'),

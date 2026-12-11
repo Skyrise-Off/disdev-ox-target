@@ -12,5 +12,9 @@
   "debug_vehicle": "(Debug) Vehicle",
   "debug_object": "(Debug) Object",
   "toggle_targeting": "Apri/Chiudi targeting",
-  "go_back": "Indietro"
+  "go_back": "Indietro",
+  "enter_seat": "Salire",
+  "vehicle_door": "Portiera",
+  "vehicle_hood": "Cofano",
+  "vehicle_trunk": "Bagagliaio"
 }
