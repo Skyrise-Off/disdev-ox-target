@@ -451,9 +451,14 @@
     k.appendChild(kg);
     k.appendChild(kt);
     var content = el('div', 'content');
+    if (enter.more === true) {
+      var mb = el('span', 'badge badge-more');
+      mb.appendChild(el('span', 'badge-glyph'));
+      content.appendChild(mb);
+    }
     var badge = iconBadge(enter.icon);
     if (badge) content.appendChild(badge);
-    else content.classList.add('is-bare');
+    if (!content.firstChild) content.classList.add('is-bare');
     var label = el('span', 'label');
     var text = el('span', 'text');
     text.textContent = enter.label;

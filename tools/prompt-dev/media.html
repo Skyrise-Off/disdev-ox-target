@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP -->
-<!-- README pictures (never loaded in game): media.html?shot=banner|list|hold|colors|step, captured by media.mjs. -->
+<!-- README pictures (never loaded in game): media.html?shot=banner|list|hold|colors|second|step, captured by media.mjs. -->
 <html lang="en">
   <head>
     <base href="/" />
@@ -71,6 +71,11 @@
       if (shot === 'colors') {
         [['#FF8A00', '#FF8A00', '#1E0E00'], ['#22D3EE', '#22D3EE', '#04161A'], ['#F43F5E', '#F43F5E', '#1C060B'], ['#4ADE80', '#4ADE80', '#06170C']].forEach(([color, accent, backgroundColor], i) =>
           dui(i % 2 ? 620 : 110, i < 2 ? 76 : 226, 1.8, [prompt(Object.assign({}, HOLD)), gauge(0.65)], { color, accent, backgroundColor }));
+      }
+      if (shot === 'second') {
+        const F = { glyph: 'kb:F' };
+        dui(110, 150, 1.8, [Object.assign(prompt({ label: 'Door', icon: 'dd:car-door' }), { enter: Object.assign({ label: 'Get in', icon: 'fa-solid fa-right-to-bracket' }, F) })]);
+        dui(600, 150, 1.8, [Object.assign(prompt({ label: 'Open the safe', icon: 'fa-solid fa-vault' }), { enter: Object.assign({ label: 'Drill', icon: 'fa-solid fa-screwdriver', more: true }, F) })]);
       }
       if (shot === 'step') {
         const n = Number(p.get('n'));

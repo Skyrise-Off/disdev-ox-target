@@ -2,6 +2,11 @@
 
 Based on [ox_target 1.18.1](https://github.com/overextended/ox_target/releases/tag/v1.18.1). Versions below are those of this fork.
 
+## 1.2.0
+
+- F for your scripts: an option with `secondary = true` goes on its own line, pressed with F; several of them open their own list.
+- README: the F key, with a picture.
+
 ## 1.1.0
 
 - Vehicle doors: F gets in on the seat behind the door you look at, shown as a second line under the prompt. Setting `ox_target:enterSeat` (on by default).

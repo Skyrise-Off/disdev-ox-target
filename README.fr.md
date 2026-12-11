@@ -24,10 +24,16 @@ Avec ox_target, il faut maintenir ALT et viser. Ici, un petit point apparaît de
 
 - **Remplacement direct** : même nom, mêmes exports, options et événements. Rien à changer dans vos scripts.
 - **Plusieurs choix, une touche** : E ouvre la liste, la molette choisit.
+- **Une deuxième touche : F** : à une portière, F fait monter à cette place. Vos scripts peuvent aussi mettre une action sur F.
 - **Vos couleurs** : quatre réglages, appliqués en direct.
 - **Clavier et manette** : la touche affichée est celle du joueur.
 - **Léger** : rien n’est dessiné quand il n’y a rien autour.
 - **ALT si vous voulez** : un réglage remet l’œil d’origine.
+
+<div align="center">
+<img src="docs/media/second-key.png" alt="E ouvre la portière, F fait monter. E ouvre le coffre-fort, F le perce" width="720">
+<br><sub>E pour l’action principale, F pour une deuxième</sub>
+</div>
 
 ## Installation
 
@@ -46,6 +52,19 @@ setr ox_target:color "#FF8A00"
 ```
 
 Avec les scripts DisDev : `/disdev` › Interactions. La liste complète est dans le [README anglais](README.md#settings).
+
+## Pour les développeurs
+
+Ajoutez `secondary = true` à une option : elle passe sur sa propre ligne, avec F. S’il y en a plusieurs, F ouvre leur liste.
+
+```lua
+exports.ox_target:addModel(`prop_ld_int_safe_01`, {
+    { label = 'Ouvrir le coffre-fort', icon = 'fa-solid fa-vault', onSelect = openSafe },
+    { label = 'Percer', icon = 'fa-solid fa-screwdriver', secondary = true, onSelect = drillSafe },
+})
+```
+
+F est la touche « Monter dans un véhicule » du joueur. Détails dans le [README anglais](README.md#the-f-key).
 
 ## Aide
 

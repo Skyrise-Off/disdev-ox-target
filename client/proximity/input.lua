@@ -28,12 +28,23 @@ function input.refreshOptions()
     local selected = ctx.listOpen and out[ctx.index] or nil
     ctx.optionsStamp = (ctx.optionsStamp or 0) + 1 -- the draw thread rebuilds its content signature on change
 
+    local secondary = ctx.secondary or {}
+    ctx.secondary = secondary
+    table.wipe(secondary)
+
     if not anchor then
         table.wipe(out)
         return out
     end
 
     scan.focusedOptions(anchor, out)
+    input.takeSecondary(out, secondary)
+
+    -- list opened with F: it shows the F options
+    if ctx.listOpen and ctx.listKind == 'secondary' then
+        table.wipe(out)
+        for i = 1, #secondary do out[i] = secondary[i] end
+    end
 
     local menu = hooks.getMenu()
 
@@ -51,6 +62,25 @@ function input.refreshOptions()
     ctx.index = input.indexOf(out, selected) or 1
 
     return out
+end
+
+---Moves the options with `secondary = true` out of the E options into `secondary`: they get their own line,
+---pressed with F (enter vehicle control); several of them open their own list. Without any E option left, they stay
+---normal E options.
+---@param out table[]
+---@param secondary table[]
+function input.takeSecondary(out, secondary)
+    local n = 0
+
+    for i = 1, #out do
+        if out[i].secondary == true then n = n + 1 end
+    end
+
+    if n == 0 or n == #out then return end
+
+    for i = #out, 1, -1 do
+        if out[i].secondary == true then table.insert(secondary, 1, table.remove(out, i)) end
+    end
 end
 
 ---Row of an option in a list by identity (the « go back » row is rebuilt each time: matched by name and menu).
@@ -76,6 +106,7 @@ function input.closeList()
 
     local wasOpen = ctx.listOpen
     ctx.listOpen = false
+    ctx.listKind = nil
     ctx.index = 1
 
     if hooks.getMenu() ~= nil then
@@ -244,7 +275,7 @@ function input.select(option)
         dui.send({ action = 'press' }, false)
         ctx.pressedAt = now
         input.startCooldown(anchor, now)
-        ctx.listOpen = false
+        ctx.listOpen, ctx.listKind = false, nil
         ctx.index = 1
 
         if hooks.getMenu() ~= nil then hooks.resetMenu() end
@@ -389,15 +420,39 @@ function input.enterSeat()
     return ctx.enterSeat
 end
 
----With a door prompt shown, F gets in on that seat instead of the one the game picks.
+---What F does under the prompt: the options of a script (`secondary = true`) first, else the free seat of a door.
+---@return table[]|integer|nil
+function input.secondLine()
+    if ctx.listOpen then return nil end
+    if ctx.secondary and #ctx.secondary > 0 then return ctx.secondary end
+    return input.enterSeat()
+end
+
+---Opens the list of the F options.
+local function openSecondaryList()
+    ctx.listKind = 'secondary'
+    input.openList(1)
+    input.refreshOptions()
+end
+
+---F on a prompt: one F option runs (same checks as E), several open their list, a door seat gets in.
+---In a list opened with F, F confirms the row like E.
 local function enterControls()
-    local seat = input.enterSeat()
-    if not seat then return end
+    local fromF = ctx.listOpen and ctx.listKind == 'secondary'
+    local second = input.secondLine()
+    if not second and not fromF then return end
 
     DisableControlAction(0, ENTER, true)
 
-    if IsDisabledControlJustPressed(0, ENTER) and not ctx.blocked(true) then
-        TaskEnterVehicle(cache.ped, ctx.displayed.entity, 10000, seat, 1.0, 1, 0)
+    if not IsDisabledControlJustPressed(0, ENTER) or ctx.hold then return end
+
+    if fromF then
+        input.press()
+    elseif type(second) == 'number' then
+        if not ctx.blocked(true) then TaskEnterVehicle(cache.ped, ctx.displayed.entity, 10000, second, 1.0, 1, 0) end
+    elseif interactive(GetGameTimer()) then
+        if #second > 1 then return openSecondaryList() end
+        input.select(second[1])
     end
 end
 

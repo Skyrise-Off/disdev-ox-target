@@ -50,6 +50,7 @@ function proximity.init(hooks)
         blocked = blocked,
         focusState = {},
         options = {},
+        secondary = {}, -- options pressed with F (secondary = true), input.takeSecondary
         index = 1,
         listOpen = false,
         alpha = 0,

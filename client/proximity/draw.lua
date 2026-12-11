@@ -172,7 +172,14 @@ local function optionKey(option)
 end
 
 local function contentSignature()
-    local parts = { ctx.listOpen and 'L' or 'P', ctx.enterLine and 'F' or '' }
+    local second = ctx.secondLine
+    local parts = { ctx.listOpen and ('L' .. (ctx.listKind or '')) or 'P', type(second) == 'number' and 'F' or '' }
+
+    if type(second) == 'table' then
+        for i = 1, #second do
+            parts[#parts + 1] = 'F' .. optionKey(second[i])
+        end
+    end
 
     for i = 1, #ctx.options do
         parts[#parts + 1] = optionKey(ctx.options[i])
@@ -191,8 +198,14 @@ local function sendContent()
             payload[i] = dui.optionPayload(options[i], cfg.holdAsPress)
         end
 
+        -- a list opened with F shows F on its key cap
+        local glyph, glyphText = dui.glyphId, dui.glyphText
+        if ctx.listKind == 'secondary' then glyph, glyphText = dui.controlGlyph(input.ENTER) end
+
         dui.send({
             action = 'list',
+            glyph = glyph,
+            glyphText = glyphText,
             options = payload,
             index = ctx.index - 1,
             submenu = (ctx.submenuChange and not ctx.listFresh) or nil,
@@ -202,10 +215,18 @@ local function sendContent()
         }, true)
     else
         local enter
+        local second = ctx.secondLine
 
-        if ctx.enterLine then
+        if second then
             local id, text = dui.controlGlyph(input.ENTER)
-            enter = { glyph = id, glyphText = text, label = locale('enter_seat'), icon = 'fa-solid fa-right-to-bracket' }
+            local option = type(second) == 'table' and dui.optionPayload(second[1], true) or nil
+            enter = {
+                glyph = id,
+                glyphText = text,
+                label = option and option.label or locale('enter_seat'),
+                icon = option and option.icon or (not option and 'fa-solid fa-right-to-bracket') or nil,
+                more = option and #second > 1 or nil,
+            }
         end
 
         dui.send({
@@ -575,13 +596,13 @@ local function frame(now, dt, thought)
 
         if refreshed then updateFlips(displayed, now) end
 
-        -- "get in" line under a door prompt: shown while F would take that free seat
-        local enterLine = input.enterSeat() ~= nil
+        -- F line under the prompt: a secondary option of a script, or the free seat behind a vehicle door
+        local second = input.secondLine()
 
         -- the signature (strings + table) is only rebuilt when the options, the list state or the F line changed
         if #ctx.options > 0
-            and (ctx.signedStamp ~= ctx.optionsStamp or ctx.signedList ~= ctx.listOpen or ctx.enterLine ~= enterLine) then
-            ctx.signedStamp, ctx.signedList, ctx.enterLine = ctx.optionsStamp, ctx.listOpen, enterLine
+            and (ctx.signedStamp ~= ctx.optionsStamp or ctx.signedList ~= ctx.listOpen or ctx.secondLine ~= second) then
+            ctx.signedStamp, ctx.signedList, ctx.secondLine = ctx.optionsStamp, ctx.listOpen, second
             local sig = contentSignature()
 
             if sig ~= ctx.signature then

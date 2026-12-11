@@ -30,10 +30,16 @@ ox_target asks players to hold ALT and aim at things. This version shows what th
 - **Drop-in replacement.** Same resource name, exports, options and events. Your scripts keep working without a single change, qtarget ones included.
 - **Every target type.** Doors, vehicles, peds, players, objects and zones.
 - **Several choices, one key.** A clean list opens with E; scroll to choose.
+- **A second key: F.** At a car door, F gets in on that seat. Your scripts can put any action on F too.
 - **Your colours.** Four settings, applied live.
 - **Keyboard and gamepad.** The prompt shows the key each player has bound.
 - **Light.** Nothing is drawn when there is nothing around.
 - **ALT when you want it.** One setting brings the classic eye back.
+
+<div align="center">
+<img src="docs/media/second-key.png" alt="E opens the door, F gets in. E opens the safe, F drills it" width="720">
+<br><sub>E for the main action, F for a second one</sub>
+</div>
 
 ## Install
 
@@ -77,6 +83,7 @@ Using DisDev scripts? Pick the colours in game: `/disdev` > Interactions.
 | `ox_target:promptDistance` | `2.0` | Distance at which the prompt opens, 1 to 5 m |
 | `ox_target:dotDistance` | `6.0` | Distance at which dots appear, 0 to 15 m (`0` = none) |
 | `ox_target:maxDots` | `8` | Dots on screen, 0 to 16 |
+| `ox_target:enterSeat` | `1` | At a car door, F gets in on that seat. `0` = the game's usual F |
 
 <details>
 <summary><b>Display and accessibility</b></summary>
@@ -89,13 +96,12 @@ Using DisDev scripts? Pick the colours in game: `/disdev` > Interactions.
 | `ox_target:alwaysLabel` | `0` | `1` = label shown on inspect prompts |
 | `ox_target:holdAsPress` | `0` | `1` = a press replaces every hold |
 | `ox_target:reducedMotion` | `0` | `1` = fades only |
-| `ox_target:enterSeat` | `1` | At a door prompt, F gets in on that seat. `0` = the game's usual F |
 
 </details>
 
 ## For developers
 
-Use ox_target as usual: [official documentation](https://overextended.dev/ox_target). Two optional fields are added; the original ox_target ignores them.
+Use ox_target as usual: [official documentation](https://overextended.dev/ox_target). Three optional fields are added; the original ox_target ignores them.
 
 ```lua
 exports.ox_target:addModel(`prop_atm_01`, {
@@ -112,6 +118,24 @@ exports.ox_target:addModel(`prop_atm_01`, {
     },
 })
 ```
+
+### The F key
+
+Add `secondary = true` to an option and it moves to its own line, pressed with F. With several of them, F opens their list.
+
+```lua
+exports.ox_target:addModel(`prop_ld_int_safe_01`, {
+    { label = 'Open the safe', icon = 'fa-solid fa-vault', onSelect = openSafe },
+    { label = 'Drill', icon = 'fa-solid fa-screwdriver', secondary = true, onSelect = drillSafe },
+    { label = 'Blow it up', icon = 'fa-solid fa-bomb', secondary = true, onSelect = blowSafe },
+})
+```
+
+- F is the player's "Enter vehicle" key (Y on a gamepad), shown with the key they have bound.
+- An F option is a simple press: `hold` is ignored on it. Put a progress bar in `onSelect` if the action takes time.
+- Only F options on a target? They stay normal E options.
+- F options also take the place of "Get in" at a car door.
+- With ALT, F options are listed with the others.
 
 <details>
 <summary><b>One difference to know</b></summary>

@@ -22,6 +22,7 @@ const shoot = async (query, width, height, file) => {
 };
 await shoot('shot=banner', 1280, 480, join(out, 'banner.png'));
 await shoot('shot=colors', 1080, 300, join(out, 'colors.png'));
+await shoot('shot=second', 1080, 300, join(out, 'second-key.png'));
 for (let n = 0; n <= 16; n++) await shoot(`shot=step&n=${n}`, 800, 300, join(frames, `${String(n).padStart(2, '0')}.png`));
 await browser.close();
 server.close();
