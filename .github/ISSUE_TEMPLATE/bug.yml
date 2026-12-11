@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect instead? A picture or a clip helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      placeholder: |
+        1. Walk up to...
+        2. Press...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      placeholder: this fork 1.0.0, ox_lib 3.30.0, server build 12345, ESX
+    validations:
+      required: true
+  - type: dropdown
+    id: upstream
+    attributes:
+      label: Does it also happen with the original ox_target?
+      options: ['No', 'Yes', 'Not tested']
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: F8 or server console errors
+      render: text

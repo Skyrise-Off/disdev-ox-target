@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP -->
+<!-- README pictures (never loaded in game): media.html?shot=banner|list|hold|colors|step, captured by media.mjs. -->
+<html lang="en">
+  <head>
+    <base href="/" />
+    <meta charset="utf-8" />
+    <style>
+      @font-face { font-family: 'Rajdhani'; font-weight: 600; src: url(fonts/rajdhani-latin-600-normal.woff2) format('woff2'); }
+      @font-face { font-family: 'Rajdhani'; font-weight: 700; src: url(fonts/rajdhani-latin-700-normal.woff2) format('woff2'); }
+      html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Rajdhani', sans-serif; color: #fff; }
+      body { background: radial-gradient(ellipse 60% 90% at 78% 40%, #3b2a6e 0%, rgba(59, 42, 110, 0) 70%), linear-gradient(120deg, #0c0c12 0%, #15131f 60%, #1b1730 100%); }
+      iframe { position: absolute; border: 0; width: 1024px; height: 512px; background: transparent; transform-origin: 0 0; }
+      .dot { position: absolute; }
+      .copy { position: absolute; left: 72px; top: 50%; transform: translateY(-50%); }
+      .copy small { display: block; font-size: 24px; font-weight: 600; letter-spacing: 0.22em; color: #a78bfa; text-transform: uppercase; }
+      .copy b { display: block; font-size: 80px; line-height: 1; font-weight: 700; margin: 10px 0 12px; }
+      .copy span { display: block; font-size: 32px; font-weight: 600; color: rgba(255, 255, 255, 0.82); }
+    </style>
+  </head>
+  <body>
+    <script>
+      const p = new URLSearchParams(location.search);
+      const shot = p.get('shot');
+      const DOOR = [
+        { label: 'Open the door', icon: 'fa-solid fa-door-open' },
+        { label: 'Knock', icon: 'fa-solid fa-hand' },
+        { label: 'Pick the lock', icon: 'fa-solid fa-lock' },
+      ];
+      const HOLD = { label: 'Plant the charge', icon: 'fa-solid fa-bomb', hold: 1500 };
+      const prompt = (option, more) => ({ action: 'prompt', option, more: !!more });
+      const list = (index) => ({ action: 'list', options: DOOR, index });
+      const gauge = (v) => ({ action: 'holdStart', ms: 1000000, elapsed: v * 1000000 });
+      let left = 0;
+      if (shot === 'step') document.body.style.background = '#14111f';
+
+      function dui(x, y, scale, msgs, config) {
+        left++;
+        const f = document.createElement('iframe');
+        const k = scale / 2;
+        f.style.left = x - 64 * k + 'px';
+        f.style.top = y - 64 * k + 'px';
+        f.style.transform = `scale(${k})`;
+        const post = (m) => f.contentWindow.postMessage(m, '*');
+        addEventListener('message', (e) => {
+          if (e.source !== f.contentWindow || !e.data || e.data.oxtPrompt !== 'proximityReady') return;
+          post({ action: 'glyph', id: 'kb:E' });
+          msgs.forEach(post);
+          setTimeout(() => { left--; document.title = left ? '' : 'done'; }, 600);
+        });
+        f.addEventListener('load', () => post(Object.assign({ action: 'config', density: 2, lang: 'en', uppercase: true, texts: { goBack: 'Back', close: 'Close', hold: 'Hold' } }, config)));
+        f.src = 'index.html';
+        document.body.appendChild(f);
+      }
+      function dot(x, y, size, alpha) {
+        const i = new Image();
+        i.src = 'sprites/dot_64.png';
+        i.className = 'dot';
+        Object.assign(i.style, { left: x - size / 2 + 'px', top: y - size / 2 + 'px', width: size + 'px', opacity: alpha });
+        document.body.appendChild(i);
+      }
+
+      const X = p.has('x') ? Number(p.get('x')) : 150;
+      const Y = innerHeight / 2;
+      if (shot === 'banner') {
+        document.body.insertAdjacentHTML('beforeend', '<div class="copy"><small>by DisDev for FiveM</small><b>disdev-ox-target</b><span>Walk up, press E. No more ALT.</span></div>');
+        dui(850, Y - 60, 2.1, [list(0)]);
+        dot(1190, 70, 40, 0.5);
+        dot(760, 400, 34, 0.35);
+      }
+      if (shot === 'colors') {
+        [['#FF8A00', '#FF8A00', '#1E0E00'], ['#22D3EE', '#22D3EE', '#04161A'], ['#F43F5E', '#F43F5E', '#1C060B'], ['#4ADE80', '#4ADE80', '#06170C']].forEach(([color, accent, backgroundColor], i) =>
+          dui(i % 2 ? 620 : 110, i < 2 ? 76 : 226, 1.8, [prompt(Object.assign({}, HOLD)), gauge(0.65)], { color, accent, backgroundColor }));
+      }
+      if (shot === 'step') {
+        const n = Number(p.get('n'));
+        if (n < 4) { dot(X, Y, 30 + n * 5, 0.35 + n * 0.17); document.title = 'done'; }
+        else if (n === 4) dui(X, Y - 48, 2, [prompt(DOOR[0], true)]);
+        else if (n < 8) dui(X, Y - 48, 2, [list(n - 5)]);
+        else dui(X, Y - 48, 2, [prompt(HOLD), gauge(Math.min(1, (n - 8) / 8))]);
+      }
+    </script>
+  </body>
+</html>

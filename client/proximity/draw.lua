@@ -75,6 +75,16 @@ function draw.approach(value, target, dt, duration)
     return value < target and target or value
 end
 
+---An open list closes as soon as the player walks away from it: `LIST_LEAVE` beyond the closest approach since it
+---opened. Relative on purpose: a fixed distance could close a list the moment it opens.
+---@param nearest number? closest distance since the list opened (nil = just opened)
+---@param distance number
+---@return number nearest, boolean leave
+function draw.listLeave(nearest, distance)
+    nearest = math.min(nearest or distance, distance)
+    return nearest, distance - nearest > settings.LIST_LEAVE
+end
+
 local function byCentre(a, b) return a.centre2 < b.centre2 end
 
 ---Picks the dots to draw: sorted by distance to the screen centre, merged when closer than DOT_MERGE_PX.
@@ -229,14 +239,13 @@ function draw.hideAll()
     focus.resetProbes()
 end
 
--- LocalPlayer.state.invBusy builds a state bag proxy and decodes the value on every read: read it every 100 ms
-local INV_BUSY_POLL_MS = 100
-local invBusy, invBusyAt = false, -INV_BUSY_POLL_MS
+-- LocalPlayer.state.invBusy builds a state bag proxy and decodes the value on every read
+local invBusy, invBusyAt = false, -settings.STATE_POLL_MS
 
 local function unavailable(now)
     local ped = cache.ped
 
-    if now - invBusyAt >= INV_BUSY_POLL_MS then
+    if now - invBusyAt >= settings.STATE_POLL_MS then
         invBusyAt = now
         invBusy = LocalPlayer.state.invBusy == true
     end
@@ -273,7 +282,7 @@ local function frame(now, dt)
     local fx, fy, fz = focus.forward(rot.x, rot.z)
     local m = dui.metrics(now)
     local u = m.u
-    local safe = (1 - GetSafeZoneSize()) / 2
+    local safe = m.safe
     local safeLeft = safe * m.screenW + SAFE_INSET * u
     local safeRight = (1 - safe) * m.screenW - SAFE_INSET * u
     local safeTop = safe * m.screenH + SAFE_INSET * u
@@ -298,11 +307,12 @@ local function frame(now, dt)
 
             if c and anchors.sameFloor(anchor.nearest.z, player.z) then
                 local ready = input.ready(anchor, now)
+                local reach = anchors.reach(anchor, anchor == ctx.focusState.current)
 
                 if anchor.large then
                     anchor.onScreen = true
 
-                    if ready and anchor.distance <= anchor.promptRange then
+                    if ready and anchor.distance <= reach then
                         anchor.tier, anchor.score = 2, anchor.distance / anchor.promptRange
                         pre[#pre + 1] = anchor
                     end
@@ -313,7 +323,7 @@ local function frame(now, dt)
                     if on then
                         local px, py = sx * m.screenW, sy * m.screenH
 
-                        if ready and anchor.distance <= anchor.promptRange and px >= safeLeft and px <= safeRight
+                        if ready and anchor.distance <= reach and px >= safeLeft and px <= safeRight
                             and py >= safeTop and py <= safeBottom then
                             local angle = focus.angle(cam.x, cam.y, cam.z, fx, fy, fz, c.x, c.y, c.z)
                             local cone = focus.cone(anchor)
@@ -355,6 +365,14 @@ local function frame(now, dt)
             candidates[#candidates + 1] = anchor
         end
     end
+
+    -- walking away closes the list well before the prompt itself goes
+    if ctx.listOpen and ctx.displayed and ctx.displayed.distance then
+        local leave
+        ctx.listNearest, leave = draw.listLeave(ctx.listNearest, ctx.displayed.distance)
+        if leave then input.closeList() end
+    end
+    if not ctx.listOpen then ctx.listNearest = nil end
 
     ctx.focusState.locked = ctx.listOpen or ctx.hold ~= nil
     local target = focus.step(ctx.focusState, candidates, now)
@@ -569,7 +587,8 @@ local function frame(now, dt)
                 local isTarget = anchor == target
                 DrawMarker(28, c.x, c.y, c.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.04, 0.04, isTarget and 40 or 255,
                     isTarget and 220 or (#anchor.visibleList > 0 and 200 or 60), 60, 160, false, false, 0, false,
-                    '', '', false)
+                    ---@diagnostic disable-next-line: param-type-mismatch
+                    nil, nil, false)
             end
         end
     end

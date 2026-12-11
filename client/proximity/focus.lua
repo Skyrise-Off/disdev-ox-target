@@ -122,13 +122,13 @@ end
 ---@param hy number
 ---@param hz number
 ---@param entityHit number
----@param anchor table (coords with x/y/z, entity?, zone?)
+---@param anchor table (los or coords with x/y/z, entity?, zone?)
 ---@param containsFn? fun(zone: table, x: number, y: number, z: number): boolean
 function focus.visibleFromHit(hit, hx, hy, hz, entityHit, anchor, containsFn)
     if not hit then return true end
     if anchor.entity and entityHit == anchor.entity then return true end
 
-    local c = anchor.coords
+    local c = anchor.los or anchor.coords
     local dx, dy, dz = hx - c.x, hy - c.y, hz - c.z
 
     if dx * dx + dy * dy + dz * dz <= settings.OCCLUSION_TOLERANCE ^ 2 then return true end
@@ -153,7 +153,7 @@ end
 
 ---Starts a probe from (x, y, z) to the anchor; the result lands in anchor[field] = { visible, at }.
 function focus.probe(anchor, field, fromX, fromY, fromZ, now)
-    local c = anchor.coords
+    local c = anchor.los or anchor.coords
     if not c then return end
 
     local slot = anchor[field]

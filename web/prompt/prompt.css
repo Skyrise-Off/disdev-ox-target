@@ -1,6 +1,6 @@
 /*
  * DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
- * Proximity prompt / list DUI page. Contract: docs/DUI-CONTRACT.md.
+ * Proximity prompt / list DUI page. Visual spec: docs/UI.md. Contract: docs/DUI-CONTRACT.md.
  * Chromium 103 (FiveM CEF): no :has(), no @container, no color-mix(), no nesting, no individual translate/scale.
  * All sizes are in rem: 1rem = 16 logical px at u = 1; html font-size = 16px * density (set by prompt.js).
  */
@@ -41,6 +41,7 @@
 
 /* ---------------------------------------------------------------- tokens (UI.md §4.3) */
 :root {
+  --pt-main: #ffffff; /* dots, edge of the key, rail (convar ox_target:color) */
   --pt-text: #ffffff;
   --pt-text-dim: rgba(255, 255, 255, 0.88);
   --pt-track: rgba(255, 255, 255, 0.6);
@@ -116,6 +117,7 @@ body {
 .comp.is-disabled {
   --pt-text: var(--pt-off);
   --pt-text-dim: var(--pt-off-dim);
+  --pt-main: var(--pt-off);
   --pt-accent: var(--pt-off);
   --pt-rail: rgba(154, 154, 162, 0.7);
   --pt-track: rgba(154, 154, 162, 0.6);
@@ -190,7 +192,7 @@ body {
   width: 0.625rem;
   height: 0.625rem;
   transform: translate(-50%, -50%);
-  background-color: var(--pt-text);
+  background-color: var(--pt-main);
   -webkit-mask: url(glyphs/node.svg) center / contain no-repeat;
 }
 .node.is-hold {
@@ -379,7 +381,7 @@ body {
   left: -0.25rem;
   width: 0.5rem;
   height: 0.3125rem;
-  background-color: var(--pt-text);
+  background-color: var(--pt-main);
   -webkit-mask: center / contain no-repeat;
 }
 .comp.is-flip-x .chevron {
@@ -418,7 +420,7 @@ body {
   height: 1.625rem;
   padding: 0;
   border-radius: 0.8125rem;
-  border: 0.125rem solid var(--pt-text);
+  border: 0.125rem solid var(--pt-main);
   background-color: var(--pt-cap-fill);
   transform: translate(-50%, -50%);
   transition: transform 90ms ease-out, background-color 90ms ease-out, border-color 120ms ease-out;

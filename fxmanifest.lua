@@ -25,8 +25,11 @@ client_scripts {
 }
 
 server_scripts {
-    'server/main.lua'
+    'server/main.lua',
+    'server/center.lua', -- proximity fork: colours of the DisDev Admin Center (optional)
 }
+
+disdev_admin 'admin/module.json' -- ignored without disdev_core
 
 files {
     'web/**',

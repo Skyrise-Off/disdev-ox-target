@@ -22,15 +22,16 @@ Modifications and additions: Copyright (c) 2026 DisDev, MIT License (https://dis
 | `client/proximity/input.lua` | `ox_target_interact` key, list navigation, hold, re-check before execution, anti double press (DisDev, MIT) |
 | `client/proximity/draw.lua` | Draw thread: dots, DUI sprite, fades, controls (DisDev, MIT) |
 | `client/proximity/dui.lua` | DUI lifecycle and messages, dot texture, glyph ids, native text fallback (DisDev, MIT) |
+| `server/center.lua`, `admin/module.json` | Colours in the DisDev Admin Center, inactive without it (DisDev, MIT) |
 
 ## Upstream files modified by the fork
 
 | Path | Change |
 |---|---|
 | `client/main.lua` | Body of the NUI `select` callback moved into `executeOption(option, zone)` (same order and effects), new `resetMenu()`, ALT key not registered in mode `proximity`, proximity started at the end of the file unless mode `classic` |
-| `fxmanifest.lua` | `client/proximity/*.lua` added to `files`, new key `ox_target_proximity_version` (`version` unchanged) |
+| `fxmanifest.lua` | `client/proximity/*.lua` added to `files`, new key `ox_target_proximity_version` (`version` unchanged), `server/center.lua` and `disdev_admin` |
 | `locales/en.json`, `locales/fr.json` | New keys appended (interact key, accessibility texts, named key caps) |
-| `README.md` | Fork section added at the top, upstream README kept below unchanged |
+| `README.md` | Rewritten for this fork; the original is in the upstream repository |
 
 ## Third-party components
 

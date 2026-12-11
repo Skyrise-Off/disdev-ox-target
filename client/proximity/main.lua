@@ -18,11 +18,24 @@ local IsNuiFocused = IsNuiFocused
 local IsPlayerFreeAiming = IsPlayerFreeAiming
 local IsPedDeadOrDying = IsPedDeadOrDying
 
+local progress, progressAt = false, -settings.STATE_POLL_MS
+
+-- lib.progressActive is an export of ox_lib: polled for the threads, read for real right before an action
+local function progressActive(live)
+    local now = GetGameTimer()
+
+    if live or now - progressAt >= settings.STATE_POLL_MS then
+        progress, progressAt = lib.progressActive() and true or false, now
+    end
+
+    return progress
+end
+
 ---True when the proximity prompts must be hidden (SPEC §3.4).
-local function blocked()
+---@param live? boolean nothing cached (check right before an action)
+local function blocked(live)
     return state.isDisabled() or state.isActive() or cache.vehicle or IsPauseMenuActive() or IsNuiFocused()
-        or IsPlayerFreeAiming(cache.playerId) or IsPedDeadOrDying(cache.ped, true) or lib.progressActive()
-        or false
+        or IsPlayerFreeAiming(cache.playerId) or IsPedDeadOrDying(cache.ped, true) or progressActive(live)
 end
 
 ---@param hooks { shouldHide: function, executeOption: function, resetMenu: function, getMenu: function, currentTarget: table }
@@ -47,6 +60,14 @@ function proximity.init(hooks)
 
     scan.init(hooks, cfg)
     dui.init(cfg)
+    dui.recolor()
+
+    AddConvarChangeListener('ox_target:*', function()
+        local fresh = settings.read(GetConvar)
+        for _, name in ipairs(settings.COLORS) do cfg[name] = fresh[name] end
+        dui.recolor()
+    end)
+
     input.init(ctx)
     draw.init(ctx)
     input.registerKey()

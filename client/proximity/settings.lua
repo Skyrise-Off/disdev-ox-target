@@ -12,6 +12,8 @@ settings.SWITCH_MS = 150 -- ...for this long before it takes the focus
 settings.ANGLE_WEIGHT = 0.7
 settings.DISTANCE_WEIGHT = 0.3
 settings.LARGE_ZONE = 4.0 -- zones whose largest dimension is above this get a fixed prompt and no dot
+settings.BODY_HALF = 1.0 -- m: an entity up to twice this size gets its prompt on its middle, a larger one slides along
+settings.HANDLE_MAX = 1.6 -- m: a door handle bone further than this from its door bone is badly placed (addon car): ignored
 settings.HEIGHT_GATE = 2.5 -- anchors more than this above/below the player are ignored (other floor)
 settings.CANINTERACT_BUDGET = 12 -- canInteract calls per scan pass
 settings.RECHECK_MS = 500 -- every anchor is re-evaluated at least this often
@@ -22,6 +24,9 @@ settings.ENTITY_MARGIN = 5.0 -- entities whose origin is within (range + margin)
 settings.OBJECT_SPEED = 15.0 -- m/s: a far object is only re-read once the player could have reached it (sprint, push)
 settings.MAX_DRAW_ANCHORS = 8 -- anchors whose position the draw thread updates per frame (nearest first, SPEC §8.1)
 settings.EXEC_RANGE_SLACK = 0.25 -- m: tolerance on promptRange when the press is re-checked
+settings.MULTI_RANGE = 1.4 -- m: an anchor with several options must be approached closer than promptDistance
+settings.MULTI_KEEP = 0.2 -- m: tolerance before the focused one is dropped again (no flicker at the edge)
+settings.LIST_LEAVE = 0.5 -- m: an open list closes once the player backs off this far from its closest approach
 settings.EXEC_LOS_MAX_AGE = 400 -- ms: line-of-sight results older than this refuse the press (probes refresh at 200)
 settings.GLOBAL_PREFILTER_MARGIN = 1.0 -- global-only entities: anchors within promptDistance + model radius + this
 settings.OCCLUSION_TTL = 200 -- a line-of-sight result is trusted this long (focus candidates)
@@ -45,6 +50,7 @@ settings.FADE_OUT_MS = 100
 settings.PROMPT_IN_MS = 140
 settings.PRESS_MS = 90
 settings.GLYPH_POLL_MS = 500
+settings.STATE_POLL_MS = 100 -- progress bar and invBusy: read through another resource / a state bag, never every frame
 
 local MODES = { proximity = true, classic = true, both = true }
 
@@ -62,6 +68,9 @@ local MODES = { proximity = true, classic = true, both = true }
 ---@field uppercase boolean
 ---@field reducedMotion boolean
 ---@field accent string?
+---@field color string?
+---@field textColor string?
+---@field backgroundColor string?
 ---@field drawSprite integer
 ---@field debug boolean
 
@@ -110,20 +119,19 @@ function settings.read(getConvar, warnFn)
         return default
     end
 
-    local mode = tostring(getConvar('ox_target:mode', 'both')):lower()
+    local mode = tostring(getConvar('ox_target:mode', 'proximity')):lower()
 
     if not MODES[mode] then
-        warnOnce('ox_target:mode', ("'%s' is not proximity/classic/both, using both"):format(mode))
-        mode = 'both'
+        warnOnce('ox_target:mode', ("'%s' is not proximity/classic/both, using proximity"):format(mode))
+        mode = 'proximity'
     end
 
-    local rawAccent = tostring(getConvar('ox_target:accent', ''))
-    local accent = nil ---@type string?
+    ---@return string? hex nil = the default colour of the page
+    local function color(name)
+        local raw = tostring(getConvar(name, ''))
 
-    if rawAccent:match('^#%x%x%x%x%x%x$') then
-        accent = rawAccent
-    elseif rawAccent ~= '' then
-        warnOnce('ox_target:accent', ("'%s' is not #RRGGBB, using the default accent"):format(rawAccent))
+        if raw:match('^#%x%x%x%x%x%x$') then return raw end
+        if raw ~= '' then warnOnce(name, ("'%s' is not #RRGGBB, using the default colour"):format(raw)) end
     end
 
     local key = getConvar('ox_target:interactKey', 'E')
@@ -145,11 +153,24 @@ function settings.read(getConvar, warnFn)
         backdrop = flag('ox_target:backdrop', false),
         uppercase = flag('ox_target:uppercase', true),
         reducedMotion = flag('ox_target:reducedMotion', false),
-        accent = accent,
+        accent = color('ox_target:accent'),
+        color = color('ox_target:color'),
+        textColor = color('ox_target:textColor'),
+        backgroundColor = color('ox_target:backgroundColor'),
         -- upstream convar: also caps the dots (0 = no dot, same intent as upstream)
         drawSprite = math.max(0, math.floor(tonumber(getConvar('ox_target:drawSprite', '24')) or 24)),
         debug = flag('ox_target:debug', false),
     }
+end
+
+settings.COLORS = { 'color', 'accent', 'textColor', 'backgroundColor' }
+
+---Red, green and blue of a colour (white when missing).
+---@param hex string?
+---@return integer r, integer g, integer b
+function settings.rgb(hex)
+    local n = tonumber((hex or '#FFFFFF'):sub(2), 16) or 0xFFFFFF
+    return n >> 16 & 255, n >> 8 & 255, n & 255
 end
 
 ---Hold duration of an option in ms, or nil for a simple press (SPEC §3.3).

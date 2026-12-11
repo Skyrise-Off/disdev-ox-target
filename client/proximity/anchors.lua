@@ -1,6 +1,8 @@
 -- DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
 
--- Anchors: where a dot / prompt sits (SPEC §5.1) and the point of an entity or zone closest to the player.
+-- Anchors (SPEC §5.1). Two points per anchor:
+--   coords   where the dot / prompt is drawn: the middle of what the player aims at (the key cap sits exactly on it)
+--   nearest  the point of the entity or zone closest to the player: distances, option filters, line of sight of bodies
 -- The geometry helpers work on plain numbers so the offline tests can run them without the game.
 
 local settings = require 'client.proximity.settings'
@@ -131,6 +133,25 @@ function anchors.closestOnBox(lx, ly, lz, minX, minY, minZ, maxX, maxY, maxZ)
     return clamp(lx, minX, maxX), clamp(ly, minY, maxY), clamp(lz + CHEST_HEIGHT, minZ, maxZ)
 end
 
+---Middle of one axis of a model box, or for a long axis the point nearest to `v` that stays BODY_HALF inside the ends.
+local function middle(v, lo, hi)
+    local centre = (lo + hi) / 2
+    local slack = max(0, (hi - lo) / 2 - settings.BODY_HALF)
+
+    return clamp(v, centre - slack, centre + slack)
+end
+
+---Point of a model bounding box where the prompt is drawn: its middle. Something larger than 2 x BODY_HALF (car,
+---container, lamp post) keeps the prompt in front of the player along its long axes. A ped gets it on the chest.
+---@param lx number player in the entity's local frame
+---@param isPed boolean?
+---@return number x, number y, number z (local frame)
+function anchors.bodyMiddle(lx, ly, lz, minX, minY, minZ, maxX, maxY, maxZ, isPed)
+    local z = isPed and clamp(CHEST_HEIGHT, minZ, maxZ) or middle(lz + CHEST_HEIGHT, minZ, maxZ)
+
+    return middle(lx, minX, maxX), middle(ly, minY, maxY), z
+end
+
 ---Offset of an option in the entity's local frame (same maths as upstream shouldHide).
 ---@return number x, number y, number z
 function anchors.localOffset(offset, absolute, minX, minY, minZ, maxX, maxY, maxZ)
@@ -169,6 +190,16 @@ function anchors.ranges(maxOptionDistance, s)
     return min(s.promptDistance, maxOptionDistance), min(s.dotDistance, maxOptionDistance + 2)
 end
 
+---Interaction range of an anchor right now: shorter when it offers several options.
+---@param anchor table
+---@param focused boolean? the anchor already has the prompt
+---@return number
+function anchors.reach(anchor, focused)
+    local range = anchor.promptRange or 0
+    if #anchor.visibleList < 2 or anchor.large then return range end
+    return min(range, settings.MULTI_RANGE + (focused and settings.MULTI_KEEP or 0))
+end
+
 ---Dot alpha (0..1) from the distance (UI.md §2.2): full until promptDistance + 1, then linear to 0 at dotRange.
 function anchors.dotAlpha(distance, promptDistance, dotRange)
     local full = promptDistance + 1
@@ -178,6 +209,9 @@ function anchors.dotAlpha(distance, promptDistance, dotRange)
 
     return 1 - (distance - full) / (dotRange - full)
 end
+
+---Offset keys, formatted once per option (options are rebuilt by their scripts, hence the weak keys).
+local offsetKeys = setmetatable({}, { __mode = 'k' })
 
 ---Anchor key of an entity option: one anchor per bone, per offset, or the shared body anchor.
 ---@param option table
@@ -192,10 +226,33 @@ function anchors.optionKey(option, boneIndex)
     local o = option.offset
 
     if o then
-        return ('o%.3f,%.3f,%.3f%s'):format(o.x, o.y, o.z, option.absoluteOffset and 'a' or ''), 'offset'
+        local key = offsetKeys[option]
+
+        if not key then
+            key = ('o%.3f,%.3f,%.3f%s'):format(o.x, o.y, o.z, option.absoluteOffset and 'a' or '')
+            offsetKeys[option] = key
+        end
+
+        return key, 'offset'
     end
 
     return 'body', 'body'
+end
+
+-- the storage of a vehicle (ox_inventory) has no place of its own: it goes with the trunk, or the hood when the player
+-- is at the front (rear engines); its own canInteract says which one really opens
+local TRUNK, HOOD = { offset = { x = 0.5, y = 0.0, z = 0.5 } }, { offset = { x = 0.5, y = 1.0, z = 0.5 } }
+
+---Where an option goes: the option itself, or a stand-in with the place of the storage of a vehicle.
+---@param option table
+---@param entityType integer
+---@param ahead boolean the player is in front of the middle of the entity
+---@return table
+function anchors.placeOf(option, entityType, ahead)
+    if entityType == 2 and option.resource == 'ox_inventory' and not option.offset and not option.bones then
+        return ahead and HOOD or TRUNK
+    end
+    return option
 end
 
 ---------------------------------------------------------------- natives (game only)
@@ -219,7 +276,7 @@ end
 ---@param entity number
 ---@param model number
 ---@param bones string | string[]
----@return integer?
+---@return integer? index, string? name
 function anchors.resolveBone(entity, model, bones)
     local byName = boneCache[model]
 
@@ -228,17 +285,33 @@ function anchors.resolveBone(entity, model, bones)
         boneCache[model] = byName
     end
 
-    if type(bones) == 'string' then return boneIndex(byName, entity, bones) end
+    if type(bones) == 'string' then return boneIndex(byName, entity, bones), bones end
 
     if type(bones) == 'table' then
         for i = 1, #bones do
             local id = boneIndex(byName, entity, bones[i])
-            if id then return id end
+            if id then return id, bones[i] end
         end
     end
 end
 
----World position of an anchor for the given player position. Updates anchor.coords / anchor.distance.
+-- the door bones of a vehicle are their hinges: the prompt is drawn on the handle instead, when the model has one
+local HANDLES = {
+    door_dside_f = 'handle_dside_f',
+    door_pside_f = 'handle_pside_f',
+    door_dside_r = 'handle_dside_r',
+    door_pside_r = 'handle_pside_r',
+}
+
+---Bone the prompt is drawn on when it is not the bone of the option (door -> handle).
+---@param boneName string?
+---@return integer?
+function anchors.handleBone(entity, model, boneName)
+    local handle = HANDLES[boneName]
+    return handle and (anchors.resolveBone(entity, model, handle)) or nil
+end
+
+---World position of an anchor for the given player position. Updates anchor.coords / nearest / los / distance.
 ---@param anchor table
 ---@param player vector3
 ---@return vector3? coords
@@ -258,6 +331,7 @@ function anchors.update(anchor, player)
             anchor.coords = zone.coords
         end
 
+        anchor.los = anchor.coords
         return anchor.coords
     end
 
@@ -268,10 +342,15 @@ function anchors.update(anchor, player)
         return
     end
 
-    local coords
+    local coords, shown
 
     if kind == 'bone' then
         coords = GetEntityBonePosition_2(entity, anchor.boneIndex)
+
+        if anchor.handleIndex then
+            local handle = GetEntityBonePosition_2(entity, anchor.handleIndex)
+            if #(handle - coords) <= settings.HANDLE_MAX then shown = handle end
+        end
     elseif kind == 'offset' then
         local o = anchor.offset
         coords = GetOffsetFromEntityInWorldCoords(entity, o.x, o.y, o.z)
@@ -280,13 +359,16 @@ function anchors.update(anchor, player)
         local l = GetOffsetFromEntityGivenWorldCoords(entity, player.x, player.y, player.z)
         x, y, z = anchors.closestOnBox(l.x, l.y, l.z, d[1], d[2], d[3], d[4], d[5], d[6])
         coords = GetOffsetFromEntityInWorldCoords(entity, x, y, z)
+        x, y, z = anchors.bodyMiddle(l.x, l.y, l.z, d[1], d[2], d[3], d[4], d[5], d[6], anchor.entityType == 1)
+        shown = GetOffsetFromEntityInWorldCoords(entity, x, y, z)
     end
 
-    anchor.coords = coords
+    anchor.coords = shown or coords
     anchor.nearest = coords
+    anchor.los = coords
     anchor.distance = #(player - coords)
 
-    return coords
+    return anchor.coords
 end
 
 ---Model dimensions as a flat array {minX, minY, minZ, maxX, maxY, maxZ}, cached per model.

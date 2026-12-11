@@ -25,6 +25,7 @@ local showFrom = 0
 local lastConfig = {}
 local lastGlyph
 local metrics = { at = -1 }
+local dotR, dotG, dotB = 255, 255, 255
 
 ---------------------------------------------------------------- pure helpers (tested offline)
 
@@ -205,7 +206,10 @@ local function currentConfig()
 
     return {
         density = r,
-        accent = cfg.accent,
+        accent = cfg.accent or '#A78BFA',
+        color = cfg.color or '#FFFFFF',
+        textColor = cfg.textColor or '#FFFFFF',
+        backgroundColor = cfg.backgroundColor or '#0C0C12',
         reducedMotion = cfg.reducedMotion,
         uppercase = cfg.uppercase,
         backdrop = cfg.backdrop,
@@ -213,6 +217,12 @@ local function currentConfig()
         lang = lib.getLocaleKey and lib.getLocaleKey() or 'en',
         texts = { goBack = locale('go_back'), close = locale('close_list'), hold = locale('hold_hint') },
     }
+end
+
+---The colours changed (convars or Admin Center): the dots and the page follow at once.
+function dui.recolor()
+    dotR, dotG, dotB = settings.rgb(cfg.color)
+    if next(lastConfig) then dui.syncConfig() end
 end
 
 ---Sends the config fields that changed since the last time (contract: config is partial).
@@ -346,6 +356,7 @@ local function refreshMetrics(now)
         if lastConfig.density and lastConfig.density ~= metrics.r then dui.syncConfig() end
     end
 
+    metrics.safe = (1 - GetSafeZoneSize()) / 2
     metrics.at = now
     return metrics
 end
@@ -359,7 +370,7 @@ function dui.drawDot(coords, alpha, sizeScale, now)
     local m = refreshMetrics(now)
     local s = sizeScale or 1
     SetDrawOrigin(coords.x, coords.y, coords.z, 0)
-    DrawSprite(TXD_NAME, DOT_TXN, 0.0, 0.0, m.dotW * s, m.dotH * s, 0.0, 255, 255, 255, math.floor(alpha * 255))
+    DrawSprite(TXD_NAME, DOT_TXN, 0.0, 0.0, m.dotW * s, m.dotH * s, 0.0, dotR, dotG, dotB, math.floor(alpha * 255))
 end
 
 ---Draws the prompt / list sprite. coords = nil draws the fixed prompt (large zones) at the bottom centre.

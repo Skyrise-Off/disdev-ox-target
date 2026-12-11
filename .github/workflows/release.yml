@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ox_target.zip
+        run: |
+          mkdir ox_target
+          cp -r admin client locales server web fxmanifest.lua LICENSE NOTICE.md README.md CHANGELOG.md ox_target/
+          zip -rq ox_target.zip ox_target
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ox_target.zip --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md

@@ -1,0 +1,29 @@
+{
+  "api": 1,
+  "id": "target",
+  "label": { "fr": "Interactions", "en": "Interactions" },
+  "icon": "eye",
+  "schema": {
+    "sections": [{ "id": "colors", "icon": "palette", "label": { "fr": "Couleurs", "en": "Colours" } }],
+    "fields": [
+      {
+        "id": "color", "section": "colors", "path": "Color", "type": "color", "default": "#FFFFFF",
+        "label": { "fr": "Couleur principale", "en": "Main colour" },
+        "help": { "fr": "Les points et le tour de la touche.", "en": "The dots and the edge of the key." }
+      },
+      {
+        "id": "accent", "section": "colors", "path": "Accent", "type": "color", "default": "#A78BFA",
+        "label": { "fr": "Choix sélectionné", "en": "Selected choice" },
+        "help": { "fr": "La ligne choisie dans une liste et la jauge d’appui long.", "en": "The selected row of a list and the hold gauge." }
+      },
+      {
+        "id": "text_color", "section": "colors", "path": "TextColor", "type": "color", "default": "#FFFFFF",
+        "label": { "fr": "Textes et icônes", "en": "Texts and icons" }
+      },
+      {
+        "id": "background_color", "section": "colors", "path": "BackgroundColor", "type": "color", "default": "#0C0C12",
+        "label": { "fr": "Fond de la touche", "en": "Key background" }
+      }
+    ]
+  }
+}

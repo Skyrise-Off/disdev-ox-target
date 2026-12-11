@@ -135,6 +135,12 @@ local function scanEntity(entity, player, radius2, ped, wanted2)
 
     if farGlobal and dist2 <= wanted2 then nearSkipped = true end
 
+    local ahead = false
+    if entityType == 2 then
+        local forward = GetEntityForwardVector(entity)
+        ahead = dx * forward.x + dy * forward.y < 0.0 -- dx, dy: from the player to the entity
+    end
+
     for l = 1, #LIST_ORDER do
         local name = LIST_ORDER[l]
         local options = lists[name]
@@ -145,12 +151,15 @@ local function scanEntity(entity, player, radius2, ped, wanted2)
             for i = 1, #options do
                 local option = options[i]
                 -- an offset can sit outside the model: never prefiltered
-                local skip = farGlobal and not option.offset
-                local boneIndex = nil ---@type integer?
-                if not skip and option.bones then boneIndex = anchors.resolveBone(entity, model, option.bones) end
+                local place = anchors.placeOf(option, entityType, ahead)
+                local skip = farGlobal and not place.offset
+                local boneIndex, boneName
+                if not skip and option.bones then
+                    boneIndex, boneName = anchors.resolveBone(entity, model, option.bones)
+                end
                 local key, kind
 
-                if not skip then key, kind = anchors.optionKey(option, boneIndex) end
+                if not skip then key, kind = anchors.optionKey(place, boneIndex) end
 
                 if key then
                     key = 'e' .. entity .. ':' .. key
@@ -163,8 +172,9 @@ local function scanEntity(entity, player, radius2, ped, wanted2)
                         anchor.entityType = entityType
                         anchor.model = model
                         anchor.boneIndex = boneIndex
+                        anchor.handleIndex = anchors.handleBone(entity, model, boneName)
                         anchor.dims = anchors.dims(model)
-                        anchor.offset = kind == 'offset' and anchors.offsetFor(option, model) or nil
+                        anchor.offset = kind == 'offset' and anchors.offsetFor(place, model) or nil
                         anchor.large = false
                         anchor.noDot = false
                         resetEntries(anchor)

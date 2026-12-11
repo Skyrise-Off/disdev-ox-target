@@ -345,7 +345,9 @@ local function startTargeting()
     if nearbyZones then table.wipe(nearbyZones) end
 end
 
-if GetConvar('ox_target:mode', 'both'):lower() ~= 'proximity' then -- proximity fork: no ALT key in mode proximity
+local proximityMode = GetConvar('ox_target:mode', 'proximity'):lower() -- proximity fork
+
+if proximityMode == 'both' or proximityMode == 'classic' then -- no ALT key in mode proximity (default)
     ---@type KeybindProps
     local keybind = {
         name = 'ox_target',
@@ -470,7 +472,7 @@ RegisterNUICallback('select', function(data, cb)
     end
 end)
 
-if GetConvar('ox_target:mode', 'both'):lower() ~= 'classic' then
+if proximityMode ~= 'classic' then
     require 'client.proximity.main'.init({
         shouldHide = shouldHide,
         executeOption = executeOption,

@@ -1,7 +1,7 @@
 /*
  * DisDev — ox_target proximity fork, MIT, https://discord.gg/DrSNm7w7tP
  * Proximity prompt / list DUI page. Displays what Lua sends and nothing else: no game logic, no timers at rest.
- * Contract: docs/DUI-CONTRACT.md (messages, anchor, glyph ids).
+ * Contract: docs/DUI-CONTRACT.md (messages, anchor, glyph ids). Visual spec: docs/UI.md.
  * Vanilla JS for Chromium 103 (FiveM CEF), no build step, no innerHTML.
  */
 (function () {
@@ -49,6 +49,9 @@
   var cfg = {
     density: 1,
     accent: '#A78BFA',
+    color: '#FFFFFF',
+    textColor: '#FFFFFF',
+    backgroundColor: '#0C0C12',
     reducedMotion: false,
     uppercase: true,
     backdrop: false,
@@ -209,7 +212,9 @@
 
   function applyConfig(msg) {
     if (msg.density === 1 || msg.density === 1.5 || msg.density === 2) cfg.density = msg.density;
-    if (hexToRgb(msg.accent)) cfg.accent = msg.accent;
+    ['accent', 'color', 'textColor', 'backgroundColor'].forEach(function (k) {
+      if (hexToRgb(msg[k])) cfg[k] = msg[k];
+    });
     ['reducedMotion', 'uppercase', 'backdrop', 'alwaysLabel', 'ack'].forEach(function (k) {
       if (typeof msg[k] === 'boolean') cfg[k] = msg[k];
     });
@@ -222,10 +227,19 @@
         }
       });
     }
-    var rgb = hexToRgb(cfg.accent);
+    var set = function (name, hex, alpha) {
+      root.style.setProperty(name, alpha ? 'rgba(' + hexToRgb(hex).join(', ') + ', ' + alpha + ')' : hex);
+    };
     root.style.fontSize = 16 * cfg.density + 'px';
-    root.style.setProperty('--pt-accent', cfg.accent);
-    root.style.setProperty('--pt-accent-fill', 'rgba(' + rgb.join(', ') + ', 0.55)');
+    set('--pt-accent', cfg.accent);
+    set('--pt-accent-fill', cfg.accent, 0.55);
+    set('--pt-main', cfg.color);
+    set('--pt-rail', cfg.color, 0.55);
+    set('--pt-track', cfg.color, 0.6);
+    set('--pt-text', cfg.textColor);
+    set('--pt-text-dim', cfg.textColor, 0.88);
+    set('--pt-cap-fill', cfg.backgroundColor, 0.62);
+    set('--pt-badge-fill', cfg.backgroundColor, 0.72);
     root.lang = cfg.lang;
     syncClasses();
     if (view.mode) layoutCap();

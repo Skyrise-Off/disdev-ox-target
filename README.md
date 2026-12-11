@@ -1,108 +1,140 @@
-# ox_target — proximity prompts (DisDev fork)
+<div align="center">
 
-> **Unofficial fork** of [ox_target](https://github.com/overextended/ox_target) by Overextended (MIT), maintained by DisDev in `disdev-ox-target`. Not supported by Overextended: please report bugs **here**, not to them.
+<img src="docs/media/banner.png" alt="disdev-ox-target: walk up, press E, no more ALT" width="100%">
 
-> **Beta.** Still being tested in game: keep a copy of your official `ox_target` folder before switching.
+<br>
 
-**No more ALT.** A small discreet dot sits on the handle, the trunk or the counter; walk closer and it opens into `[E] OPEN`. Press, done. Inspired by recent open-world games.
+[![Release](https://img.shields.io/github/v/release/Skyrise-Off/disdev-ox-target?style=for-the-badge&color=7C3AED&label=release)](https://github.com/Skyrise-Off/disdev-ox-target/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Skyrise-Off/disdev-ox-target/total?style=for-the-badge&color=7C3AED)](https://github.com/Skyrise-Off/disdev-ox-target/releases)
+[![License](https://img.shields.io/badge/license-MIT-7C3AED?style=for-the-badge)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/DrSNm7w7tP)
 
-### Drop-in replacement: nothing to change in your scripts
-Same resource name (`ox_target`), same exports, options, events and convars. Resources calling `exports.ox_target` or `exports.qtarget` keep working as is. The classic ALT targeting is still there (mode `both`, default).
+**Proximity prompts for ox_target. Walk up, press E, done.**
 
-### Install
-1. Stop the server, delete your `ox_target` folder.
-2. Put this release in its place. **The folder must be named `ox_target`.**
-3. Start the server. Nothing else to do.
+[Download](https://github.com/Skyrise-Off/disdev-ox-target/releases/latest) · [Install](#install) · [Settings](#settings) · [Discord](https://discord.gg/DrSNm7w7tP) · [Français](README.fr.md)
 
-### Convars (client side: use `setr`)
-| Convar | Default | Effect |
+</div>
+
+> [!NOTE]
+> Unofficial fork of [ox_target](https://github.com/overextended/ox_target) by Overextended (MIT). Please report problems here, not to Overextended.
+
+## What it does
+
+ox_target asks players to hold ALT and aim at things. This version shows what they can do as they walk up: a small dot from a distance, then the key and the action up close.
+
+<div align="center">
+<img src="docs/media/demo.png" alt="A dot, then a prompt, a list of choices and a hold gauge" width="720">
+<br><sub>Preview of the interface</sub>
+</div>
+
+- **Drop-in replacement.** Same resource name, exports, options and events. Your scripts keep working without a single change, qtarget ones included.
+- **Every target type.** Doors, vehicles, peds, players, objects and zones.
+- **Several choices, one key.** A clean list opens with E; scroll to choose.
+- **Your colours.** Four settings, applied live.
+- **Keyboard and gamepad.** The prompt shows the key each player has bound.
+- **Light.** Nothing is drawn when there is nothing around.
+- **ALT when you want it.** One setting brings the classic eye back.
+
+## Install
+
+1. [Download `ox_target.zip`](https://github.com/Skyrise-Off/disdev-ox-target/releases/latest).
+2. Stop your server and replace your `ox_target` folder. **The folder must be named `ox_target`.**
+3. Start your server.
+
+Requires [ox_lib](https://github.com/overextended/ox_lib) 3.30.0 or newer, like the original. Keep a copy of your old folder if you want to switch back.
+
+## Settings
+
+Everything works out of the box. To change something, add a line to `server.cfg`, before `ensure ox_target`:
+
+```cfg
+setr ox_target:mode "both"
+setr ox_target:color "#FF8A00"
+```
+
+### Colours
+
+<div align="center">
+<img src="docs/media/colors.png" alt="The same prompt in four colours" width="720">
+</div>
+
+| Setting | Default | Changes |
 |---|---|---|
-| `ox_target:mode` | `both` | `classic` = upstream ox_target only; `proximity` = prompts only, no ALT key; `both` = prompts, and holding ALT opens the classic targeting. |
-| `ox_target:interactKey` | `E` | Default interact key for new players (they can change it in Settings > Key Bindings > FiveM). |
-| `ox_target:interactPad` | `LRIGHT_INDEX` | Default gamepad button (D-pad right). |
-| `ox_target:promptDistance` | `2.0` | Distance (1–5 m) at which a dot opens into a prompt. |
-| `ox_target:dotDistance` | `6.0` | Distance (0–15 m) at which dots appear. `0` = no dots. |
-| `ox_target:maxDots` | `8` | Dots per frame (0–16). `ox_target:drawSprite` also caps them. |
-| `ox_target:scale` | `1.0` | Size of prompts, lists and dots (0.75–1.5). |
-| `ox_target:holdAsPress` | `0` | `1` turns every hold into a simple press (accessibility). |
-| `ox_target:alwaysLabel` | `0` | `1` shows the label on « inspect » prompts too. |
-| `ox_target:backdrop` | `0` | `1` adds a soft dark plate behind texts (bright scenes). |
-| `ox_target:uppercase` | `1` | `0` keeps the original case of labels. |
-| `ox_target:accent` | — | Accent colour `#RRGGBB` (selected row, hold gauge). |
-| `ox_target:reducedMotion` | `0` | `1` = fades only, no movement. |
+| `ox_target:color` | `#FFFFFF` | The dots and the edge of the key |
+| `ox_target:accent` | `#A78BFA` | The selected choice and the hold gauge |
+| `ox_target:textColor` | `#FFFFFF` | Texts and icons |
+| `ox_target:backgroundColor` | `#0C0C12` | The background of the key |
 
-Example: `setr ox_target:mode "both"`. Out of range values are clamped (one console warning).
+Using DisDev scripts? Pick the colours in game: `/disdev` > Interactions.
 
-### Optional option fields (ignored safely by the official ox_target)
-- `hold = true` (800 ms) or a number of ms (250–3000): the key must be held, a gauge fills the double ring.
-- `inspect = true`: magnifier prompt without label (the label stays in the list).
+### Behaviour
 
-### The only change of meaning
-In proximity, `canInteract(entity, distance, coords, name, bone)` receives `coords` = the **anchor** of the interaction (bone, offset, closest point of the zone or of the entity) instead of the point hit by the camera ray, and `distance` = player → anchor. Bone and offset filters are satisfied by construction. With ALT, nothing changes.
+| Setting | Default | Changes |
+|---|---|---|
+| `ox_target:mode` | `proximity` | `proximity`: prompts only. `both`: prompts and ALT. `classic`: original ox_target |
+| `ox_target:interactKey` | `E` | Default key (players can rebind it) |
+| `ox_target:interactPad` | `LRIGHT_INDEX` | Default gamepad button (D-pad right) |
+| `ox_target:promptDistance` | `2.0` | Distance at which the prompt opens, 1 to 5 m |
+| `ox_target:dotDistance` | `6.0` | Distance at which dots appear, 0 to 15 m (`0` = none) |
+| `ox_target:maxDots` | `8` | Dots on screen, 0 to 16 |
 
-### Keys
-E (or D-pad right) interacts. With several options the prompt shows `⋮`: press E to open the list, mouse wheel / arrows / D-pad up-down to choose, E to confirm, Backspace / right click / pad « back » to close. While a prompt is focused the fork disables controls 38/51 (E) so scripts listening to E near their markers do not fire twice; elsewhere nothing is disabled. A target zone placed exactly on a marker script: only the ox_target prompt fires.
+<details>
+<summary><b>Display and accessibility</b></summary>
 
-### Security reminder
-`groups`, `items`, `distance` and `canInteract` are **client-side display filters**. Every script must check money, items, permissions and position **on the server**. This fork changes nothing about that.
+| Setting | Default | Changes |
+|---|---|---|
+| `ox_target:scale` | `1.0` | Size, 0.75 to 1.5 |
+| `ox_target:backdrop` | `0` | `1` = dark plate behind texts |
+| `ox_target:uppercase` | `1` | `0` = labels as written |
+| `ox_target:alwaysLabel` | `0` | `1` = label shown on inspect prompts |
+| `ox_target:holdAsPress` | `0` | `1` = a press replaces every hold |
+| `ox_target:reducedMotion` | `0` | `1` = fades only |
 
-### Development (not needed to run the resource)
-- `tools/prompt-dev/`: preview of the prompt page (`dev.html`), screenshots in Chromium 103 (`node tools/prompt-dev/capture.mjs`) and sprite generation (`node tools/prompt-dev/gen-sprites.mjs`). It lives outside `web/`, so it is never sent to players; `tools/` can be left out of a release.
+</details>
 
-### Credits and legal
-- ox_target © 2022 Overextended, MIT (see `LICENSE`). Proximity modifications © 2026 DisDev, MIT. Details in `NOTICE.md`.
-- Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
-- DisDev — Discord: https://discord.gg/DrSNm7w7tP
+## For developers
 
----
+Use ox_target as usual: [official documentation](https://overextended.dev/ox_target). Two optional fields are added; the original ox_target ignores them.
 
-## Français
+```lua
+exports.ox_target:addModel(`prop_atm_01`, {
+    {
+        label = 'Plant the charge',
+        icon = 'fa-solid fa-bomb',
+        hold = 1500, -- ms the key must be held (true = 800)
+        onSelect = function(data) print(data.entity) end,
+    },
+    {
+        label = 'Inspect',
+        inspect = true, -- shown as a magnifier
+        onSelect = function() end,
+    },
+})
+```
 
-> **Fork non officiel** d'ox_target (Overextended, MIT), maintenu par DisDev (`disdev-ox-target`). Non supporté par Overextended : signalez les bugs **ici**, pas chez eux.
+<details>
+<summary><b>One difference to know</b></summary>
 
-> **Bêta.** Encore en test en jeu : gardez une copie de votre dossier `ox_target` officiel avant de changer.
+With a prompt, `canInteract(entity, distance, coords, name, bone)` receives the position of the interaction (handle, bone, closest point of a zone) instead of the point the camera looks at, and `distance` is measured from the player to it. With ALT, nothing changes.
 
-**Fini le ALT.** Un petit point discret se pose sur la poignée, le coffre ou le comptoir ; en s'approchant, il s'ouvre en `[E] OUVRIR`. On appuie, c'est fait. Inspiré des jeux en monde ouvert récents.
+</details>
 
-- **Remplacement direct** : même nom de ressource (`ox_target`), mêmes exports, options, événements et convars. Rien à changer dans vos scripts. Le ciblage ALT reste disponible (mode `both` par défaut).
-- **Installation** : serveur arrêté, remplacer le dossier `ox_target` par celui de la release ; **le dossier doit s'appeler `ox_target`**.
-- **Convars** : voir le tableau ci-dessus, toujours avec `setr` (lus côté client).
-- **Champs facultatifs** `hold` (maintien, 250–3000 ms) et `inspect` (loupe) : ignorés sans risque par l'ox_target officiel.
-- **Seul écart de sens** : en proximité, `canInteract` reçoit `coords` = l'ancre de l'interaction (os, décalage, point le plus proche de la zone ou de l'entité) et `distance` = joueur → ancre.
-- **Sécurité** : `groups`, `items`, `distance` et `canInteract` ne filtrent que l'affichage côté client ; chaque script vérifie tout côté serveur.
-- Fork non officiel, non affilié à Rockstar Games ni à Take-Two Interactive. Crédits : Overextended (ox_target, MIT), DisDev (modifications, MIT) — https://discord.gg/DrSNm7w7tP
+`groups`, `items`, `distance` and `canInteract` only filter what is shown. As with the original, **always check money, items, permissions and position on the server**.
 
----
+## Help
 
-<!-- Upstream README below (unchanged) -->
+- **Question or setup help:** open a ticket on our [Discord](https://discord.gg/DrSNm7w7tP).
+- **Bug or idea:** [open an issue](https://github.com/Skyrise-Off/disdev-ox-target/issues/new/choose).
+- **Want to contribute:** read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-# ox_target
+If it is useful to you, a star helps others find it.
 
-![](https://img.shields.io/github/downloads/overextended/ox_target/total?logo=github)
-![](https://img.shields.io/github/downloads/overextended/ox_target/latest/total?logo=github)
-![](https://img.shields.io/github/contributors/overextended/ox_target?logo=github)
-![](https://img.shields.io/github/v/release/overextended/ox_target?logo=github) 
+## Credits
 
+- [ox_target](https://github.com/overextended/ox_target) © 2022 Overextended, MIT.
+- Proximity prompts © 2026 [DisDev](https://discord.gg/DrSNm7w7tP), MIT.
+- Fonts and icons: see [NOTICE.md](NOTICE.md).
 
-A performant and flexible standalone "third-eye" targeting resource, with additional functionality for supported frameworks.
-
-ox_target is the successor to qtarget, which was a mostly-compatible fork of bt-target.
-To improve many design flaws, ox_target has been written from scratch and drops support for bt-target/qtarget standards, though partial compatibility is being implemented where possible.
-
-
-## 📚 Documentation
-
-https://overextended.dev/ox_target
-
-## 💾 Download
-
-https://github.com/overextended/ox_target/releases/latest/download/ox_target.zip
-
-## ✨ Features
-
-- Improved entity and world collision than its predecessor.
-- Improved error handling when running external code.
-- Menus for nested target options.
-- Partial compatibility for qtarget (the thing qb-target is based on, I made the original idiots).
-- Registering options no longer overrides existing options.
-- Groups and items checking for supported frameworks.
+<div align="center">
+<sub>Not affiliated with or endorsed by Overextended, Rockstar Games or Take-Two Interactive.</sub>
+</div>

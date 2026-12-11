@@ -173,6 +173,10 @@ function input.ready(anchor, now)
 end
 
 function input.startCooldown(anchor, now)
+    for key, untilMs in pairs(cooldowns) do
+        if now >= untilMs then cooldowns[key] = nil end
+    end
+
     cooldowns[input.cooldownKey(anchor)] = now + settings.COOLDOWN_MS + settings.PRESS_MS
 end
 
@@ -193,14 +197,14 @@ end
 ---progress bar, death, aiming…), « unavailable » states, floor, range, line of sight, then every upstream filter.
 ---@return boolean ok
 function input.recheck(anchor, option, now)
-    if ctx.blocked() or ctx.unavailable then return false end
+    if ctx.blocked(true) or ctx.unavailable then return false end
     if option.name == 'builtin:goback' then return true end
     if anchor.dead then return false end
 
     local player = GetEntityCoords(cache.ped)
     if not anchors.update(anchor, player) then return false end
     if not anchors.sameFloor(anchor.nearest.z, player.z) then return false end
-    if anchor.distance > (anchor.promptRange or 0) + settings.EXEC_RANGE_SLACK then return false end
+    if anchor.distance > anchors.reach(anchor, true) + settings.EXEC_RANGE_SLACK then return false end
     if not focus.losOk(anchor, now, true, settings.EXEC_LOS_MAX_AGE) then return false end
 
     local distance = isGlobalOption(option) and 0 or anchor.distance
@@ -250,7 +254,7 @@ function input.select(option)
     -- It starts on a later frame: if ALT (or any gate) took over in between, nothing runs; otherwise currentTarget
     -- is filled right before executeOption, with no yield in between.
     CreateThread(function()
-        if ctx.blocked() then return end
+        if ctx.blocked(true) then return end
 
         local target = hooks.currentTarget
         target.entity, target.coords, target.distance = entity, coords, distance
@@ -348,7 +352,8 @@ end
 local DisableControlAction = DisableControlAction
 local IsDisabledControlJustPressed = IsDisabledControlJustPressed
 
-local LIST_CONTROLS = { 14, 15, 16, 17, 241, 242, 172, 173, 177, 200, 25 }
+-- Escape (199, 200, 322) is never read nor disabled: it opens the game menu, which hides the list like any other gate
+local LIST_CONTROLS = { 14, 15, 16, 17, 241, 242, 172, 173, 177, 194, 25 }
 
 ---Disables E (38/51) while a prompt is focused; navigation controls only while the list is open.
 function input.controls()
@@ -364,7 +369,8 @@ function input.controls()
             input.moveVisual(1)
         elseif IsDisabledControlJustPressed(0, 241) or IsDisabledControlJustPressed(0, 172) then
             input.moveVisual(-1)
-        elseif IsDisabledControlJustPressed(0, 177) or IsDisabledControlJustPressed(0, 200) then
+        elseif IsDisabledControlJustPressed(0, 194) or IsDisabledControlJustPressed(0, 25) then
+            -- 194 = Backspace / pad B, 25 = right click (177 and 202 would also catch Escape)
             input.back()
         end
     elseif #ctx.options > 1 and IsDisabledControlJustPressed(0, 173) then
