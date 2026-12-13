@@ -8,6 +8,7 @@
 [![Downloads](https://img.shields.io/github/downloads/Skyrise-Off/disdev-ox-target/total?style=for-the-badge&color=7C3AED)](https://github.com/Skyrise-Off/disdev-ox-target/releases)
 [![License](https://img.shields.io/badge/license-MIT-7C3AED?style=for-the-badge)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/DrSNm7w7tP)
+[![Patreon](https://img.shields.io/badge/Patreon-support-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/disdevoff)
 
 **Proximity prompts for ox_target. Walk up, press E, done.**
 
