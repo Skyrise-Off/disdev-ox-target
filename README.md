@@ -1,18 +1,17 @@
 <div align="center">
 
-<img src="docs/media/banner.png" alt="disdev-ox-target: walk up, press E, no more ALT" width="100%">
+<img src="docs/media/banner.png" alt="DisDev ox_target: walk up, press E, no more ALT" width="100%">
 
-<br>
+# DisDev ox_target
+
+**Proximity prompts for ox_target. Walk up, press E, done.**
 
 [![Release](https://img.shields.io/github/v/release/Skyrise-Off/disdev-ox-target?style=for-the-badge&color=7C3AED&label=release)](https://github.com/Skyrise-Off/disdev-ox-target/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Skyrise-Off/disdev-ox-target/total?style=for-the-badge&color=7C3AED)](https://github.com/Skyrise-Off/disdev-ox-target/releases)
 [![License](https://img.shields.io/badge/license-MIT-7C3AED?style=for-the-badge)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/DrSNm7w7tP)
 [![Patreon](https://img.shields.io/badge/Patreon-support-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/disdevoff)
 
-**Proximity prompts for ox_target. Walk up, press E, done.**
-
-[Download](https://github.com/Skyrise-Off/disdev-ox-target/releases/latest) · [Install](#install) · [Settings](#settings) · [Discord](https://discord.gg/DrSNm7w7tP) · [Français](README.fr.md)
+[Download](https://github.com/Skyrise-Off/disdev-ox-target/releases/latest) · [Install](#install) · [Settings](#settings) · [For developers](#for-developers) · [Français](README.fr.md)
 
 </div>
 
@@ -71,8 +70,6 @@ setr ox_target:color "#FF8A00"
 | `ox_target:accent` | `#A78BFA` | The selected choice and the hold gauge |
 | `ox_target:textColor` | `#FFFFFF` | Texts and icons |
 | `ox_target:backgroundColor` | `#0C0C12` | The background of the key |
-
-Using DisDev scripts? Pick the colours in game: `/disdev` > Interactions.
 
 ### Behaviour
 
@@ -164,7 +161,9 @@ Free and open source projects from the same team:
 - [DisDev Item Images](https://github.com/Skyrise-Off/disdev-item-images): free item icons for FiveM inventories (CC0).
 - [DisDev GTA5 Minigames](https://github.com/Skyrise-Off/disdev-gta5-minigames): the GTA V minigames (hacking, drilling, safe cracking) for FiveM developers (MIT).
 
-## Credits
+## License and credits
+
+[MIT](LICENSE). Not affiliated with Overextended: the original is credited below.
 
 - [ox_target](https://github.com/overextended/ox_target) © 2022 Overextended, MIT.
 - Proximity prompts © 2026 [DisDev](https://discord.gg/DrSNm7w7tP), MIT.

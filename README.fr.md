@@ -1,12 +1,17 @@
 <div align="center">
 
-<img src="docs/media/banner.png" alt="disdev-ox-target" width="100%">
+<img src="docs/media/banner.png" alt="DisDev ox_target : on s’approche, on appuie sur E" width="100%">
 
-<br>
+# DisDev ox_target
 
 **Des interactions de proximité pour ox_target. On s’approche, on appuie sur E.**
 
-[Télécharger](https://github.com/Skyrise-Off/disdev-ox-target/releases/latest) · [Discord](https://discord.gg/DrSNm7w7tP) · [English](README.md)
+[![Release](https://img.shields.io/github/v/release/Skyrise-Off/disdev-ox-target?style=for-the-badge&color=7C3AED&label=release)](https://github.com/Skyrise-Off/disdev-ox-target/releases/latest)
+[![Licence](https://img.shields.io/badge/licence-MIT-7C3AED?style=for-the-badge)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-nous%20rejoindre-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/DrSNm7w7tP)
+[![Patreon](https://img.shields.io/badge/Patreon-soutenir-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/disdevoff)
+
+[Télécharger](https://github.com/Skyrise-Off/disdev-ox-target/releases/latest) · [Installer](#installation) · [Réglages](#réglages) · [Pour les développeurs](#pour-les-développeurs) · [English](README.md)
 
 </div>
 
@@ -51,7 +56,7 @@ Tout marche sans rien régler. Pour changer une couleur, dans `server.cfg` avant
 setr ox_target:color "#FF8A00"
 ```
 
-Avec les scripts DisDev : `/disdev` › Interactions. La liste complète est dans le [README anglais](README.md#settings).
+La liste complète est dans le [README anglais](README.md#settings).
 
 ## Pour les développeurs
 
