@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/banner.png" alt="DisDev ox_target : on s’approche, on appuie sur E" width="100%">
+<img src=".github/assets/cover.webp" alt="DisDev ox_target : on s’approche, on appuie sur E" width="100%">
 
 # DisDev ox_target
 
