@@ -72,6 +72,15 @@ Une question ? Ouvrez un ticket sur notre [Discord](https://discord.gg/DrSNm7w7t
 
 Vous pouvez soutenir nos scripts gratuits sur [Patreon](https://www.patreon.com/disdevoff) : c'est facultatif, et le script reste gratuit pour tous.
 
+## Plus de DisDev
+
+Des projets gratuits et open source, de la même équipe :
+
+- [DisDev IPL](https://github.com/Skyrise-Off/disdev-ipl) : tous les intérieurs et états de carte de GTA V et GTA Online dans une seule ressource FiveM gratuite (MIT).
+- [DisDev GTA Docs](https://github.com/Skyrise-Off/disdev-gta-docs) : documentation pour les développeurs FiveM : données de GTA V et bases de FiveM, en 14 langues (CC0).
+- [DisDev Item Images](https://github.com/Skyrise-Off/disdev-item-images) : icônes d’objets gratuites pour les inventaires FiveM (CC0).
+- [DisDev GTA5 Minigames](https://github.com/Skyrise-Off/disdev-gta5-minigames) : les minijeux de GTA V (piratage, perçage, coffre-fort) pour les développeurs FiveM (MIT).
+
 <div align="center">
 <sub>Non affilié à Overextended, Rockstar Games ou Take-Two Interactive.</sub>
 </div>

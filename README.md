@@ -155,6 +155,15 @@ With a prompt, `canInteract(entity, distance, coords, name, bone)` receives the 
 
 If it is useful to you, a star helps others find it. You can also support our free scripts on [Patreon](https://www.patreon.com/disdevoff): it is optional, and the script stays free for everyone.
 
+## More from DisDev
+
+Free and open source projects from the same team:
+
+- [DisDev IPL](https://github.com/Skyrise-Off/disdev-ipl): every GTA V and GTA Online interior and map state in one free FiveM resource (MIT).
+- [DisDev GTA Docs](https://github.com/Skyrise-Off/disdev-gta-docs): documentation for FiveM developers: GTA V game data and FiveM essentials, in 14 languages (CC0).
+- [DisDev Item Images](https://github.com/Skyrise-Off/disdev-item-images): free item icons for FiveM inventories (CC0).
+- [DisDev GTA5 Minigames](https://github.com/Skyrise-Off/disdev-gta5-minigames): the GTA V minigames (hacking, drilling, safe cracking) for FiveM developers (MIT).
+
 ## Credits
 
 - [ox_target](https://github.com/overextended/ox_target) © 2022 Overextended, MIT.
